@@ -60,7 +60,7 @@ const config = {
     browser: {
         debugPort: parseInteger(process.env.BROWSER_DEBUG_PORT, 9222),
         timeout: parseInteger(process.env.BROWSER_TIMEOUT, 60000), // Increased from 30s to 60s
-        fabricBaseUrl: process.env.FABRIC_BASE_URL || 'https://msit.fabric.microsoft.com/'
+        fabricBaseUrl: process.env.FABRIC_BASE_URL || 'https://app.fabric.microsoft.com/'
     },
 
     // ==================== FILE PATHS ====================
