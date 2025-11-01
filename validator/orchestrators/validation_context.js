@@ -231,7 +231,9 @@ class ValidationContext {
      */
     async saveMetadata() {
         const metadataFilePath = this._getMetadataFilePath();
+        logger.info(`💾 Saving metadata to: ${metadataFilePath}`);
         await this._saveJsonFile(metadataFilePath, this._metadata);
+        logger.info(`✅ Metadata saved successfully`);
     }
 
 
@@ -288,7 +290,9 @@ class ValidationContext {
      */
     async saveManifest() {
         const manifestFilePath = this._getManifestFilePath();
+        logger.info(`💾 Saving manifest to: ${manifestFilePath}`);
         await this._saveJsonFile(manifestFilePath, this._manifest);
+        logger.info(`✅ Manifest saved successfully`);
     }
 
     // ==================== WORKLOAD TEST METHODS ====================
@@ -343,7 +347,9 @@ class ValidationContext {
      */
     async saveWorkloadTests() {
         const workloadTestFilePath = this._getWorkloadTestFilePath();
+        logger.info(`💾 Saving workload tests to: ${workloadTestFilePath}`);
         await this._saveJsonFile(workloadTestFilePath, this._workloadTests);
+        logger.info(`✅ Workload tests saved successfully`);
     }
 
     // ==================== ITEM TEST METHODS ====================
@@ -490,7 +496,9 @@ class ValidationContext {
             throw new Error(`Item test for "${itemName}" not found in context. Load or set it first.`);
         }
         const itemTestFilePath = this._getItemTestsFilePath(itemName);
+        logger.info(`💾 Saving item tests for "${itemName}" to: ${itemTestFilePath}`);
         await this._saveJsonFile(itemTestFilePath, itemTest);
+        logger.info(`✅ Item tests for "${itemName}" saved successfully`);
     }
 
     /**
@@ -498,12 +506,17 @@ class ValidationContext {
      */
     async saveAllItemTests() {
         if (!this._itemTests) {
+            logger.info(`ℹ️  No item tests to save - dictionary not loaded`);
             return; // Nothing to save if not loaded
         }
+        const itemCount = Object.keys(this._itemTests).length;
+        logger.info(`💾 Saving all item tests (${itemCount} items)...`);
         for (const [itemName, itemTest] of Object.entries(this._itemTests)) {
             const itemTestFilePath = this._getItemTestsFilePath(itemName);
+            logger.debug(`💾 Saving item tests for "${itemName}" to: ${itemTestFilePath}`);
             await this._saveJsonFile(itemTestFilePath, itemTest);
         }
+        logger.info(`✅ All item tests saved successfully (${itemCount} files)`);
     }
 
     // ==================== TEST CASE TEMPLATE METHODS ====================
@@ -646,8 +659,10 @@ class ValidationContext {
     async writeReport(extension, content){
         const reportPath = await this.getReportPath(extension);
         const reportsDir = await this.getReportsDirectory();
+        logger.info(`💾 Saving ${extension.toUpperCase()} report to: ${reportPath}`);
         await fs.mkdir(reportsDir, { recursive: true });
         await fs.writeFile(reportPath, content);
+        logger.info(`✅ ${extension.toUpperCase()} report saved successfully`);
         logger.debug(`📝 Report written to: ${reportPath}`);
         return reportPath;
     }

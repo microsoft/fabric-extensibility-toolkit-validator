@@ -24,11 +24,13 @@
  * └── {workloadName}/
  *     └── {stage}/
  *         └── {validationId}/
+ *             ├── {workloadName}_Metadata.json  ← Primary metadata file
+ *             ├── {workloadName}_Workload_Tests.json
+ *             ├── {workloadName}_{itemName}_Item_Tests.json
  *             └── _metadata/            ← Metadata files subdirectory
- *                 ├── metadata.json    ← Primary metadata file
- *                 ├── comments.json    ← Comments/notes log
- *                 ├── attachments/     ← File attachments directory
- *                 └── history/         ← Change history
+ *                 ├── comments.json     ← Comments/notes log
+ *                 ├── attachments/      ← File attachments directory
+ *                 └── history/          ← Change history
  * ```
  * 
  * Advantages:
@@ -141,13 +143,6 @@ class LocalValidationStore extends ValidationStoreInterface {
             const metadataContent = fs.readFileSync(metadataPath, 'utf8');
             const metadata = JSON.parse(metadataContent);
             
-            // Load comments if they exist
-            const commentsPath = path.join(path.dirname(metadataPath), 'comments.json');
-            if (fs.existsSync(commentsPath)) {
-                const commentsContent = fs.readFileSync(commentsPath, 'utf8');
-                metadata._comments = JSON.parse(commentsContent);
-            }
-            
             return metadata;
         } catch (error) {
             console.error(`❌ Failed to get metadata for ID ${validationId}:`, error.message);
@@ -215,15 +210,18 @@ class LocalValidationStore extends ValidationStoreInterface {
             }
             
             // Create directory structure
-            const metadataDir = this.getMetadataDirectory(metadata);
+            const validationDir = path.join(this.resultsDir, metadata.workloadName, metadata.stage, metadata.validationId);
+            const metadataDir = path.join(validationDir, '_metadata');
+            this.ensureDirectory(validationDir);
             this.ensureDirectory(metadataDir);
             
             // Add creation timestamp
             metadata.createdDate = metadata.createdDate || new Date().toISOString();
             metadata.updatedDate = new Date().toISOString();
             
-            // Write metadata file
-            const metadataPath = path.join(metadataDir, 'metadata.json');
+            // Write main metadata file to validation directory (not _metadata subdirectory)
+            const metadataFileName = `${metadata.workloadName}_Metadata.json`;
+            const metadataPath = path.join(validationDir, metadataFileName);
             await this.writeJsonFile(metadataPath, metadata);
             
             // Update index
@@ -371,7 +369,9 @@ class LocalValidationStore extends ValidationStoreInterface {
                 throw new Error(`Metadata not found for ID: ${validationId}`);
             }
             
-            const commentsPath = path.join(path.dirname(metadataPath), 'comments.json');
+            // Comments should go in the _metadata subdirectory
+            const validationDir = path.dirname(metadataPath);
+            const commentsPath = path.join(validationDir, '_metadata', 'comments.json');
             
             // Load existing comments or create new array
             let comments = [];
@@ -856,13 +856,13 @@ class LocalValidationStore extends ValidationStoreInterface {
             return null;
         }
         
+        const metadataFileName = `${entry.workloadName}_Metadata.json`;
         const metadataPath = path.join(
             this.resultsDir, 
             entry.workloadName, 
             entry.stage, 
             entry.validationId, 
-            '_metadata',
-            'metadata.json'
+            metadataFileName
         );
         
         return fs.existsSync(metadataPath) ? metadataPath : null;
