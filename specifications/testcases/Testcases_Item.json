@@ -1,0 +1,1244 @@
+{
+  "categories": {
+    "general": {
+      "displayName": "General Requirements",
+      "description": "General requirements for item naming, icons, and basic metadata"
+    },
+    "creationFlow": {
+      "displayName": "Item Creation Flow",
+      "description": "Requirements for the item creation experience and workspace integration"
+    },
+    "ribbon": {
+      "displayName": "Ribbon & Toolbar",
+      "description": "Requirements for the item editor ribbon and toolbar following design guidelines"
+    },
+    "canvas": {
+      "displayName": "Canvas & Editor",
+      "description": "Requirements for the item canvas and editor UI components"
+    },
+    "navigation": {
+      "displayName": "Navigation",
+      "description": "Requirements for navigation between item views and levels"
+    },
+    "popupDialog": {
+      "displayName": "Popup Dialogs",
+      "description": "Requirements for popup dialogs and modal windows following design guidelines"
+    },
+    "other": {
+      "displayName": "Other UX Requirements",
+      "description": "Other requirements including monitoring, settings, and context menus"
+    }
+  },
+  "testCases": {
+    "general": {
+      "1.1": {
+        "testNumber": "1.1",
+        "name": "Item has a clear name",
+        "description": "Item must have a clear, descriptive display name that helps users understand its purpose and type. You can't use generic names (for example, AI, Agent,.. ) without any pre or suffix indicating the specialty, your company, or product.",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "isAssetLocal": true,
+                "field": "artifacts.find(a => a.name === '{{itemName}}').displayName"
+              }
+            },
+            "MANUAL": {
+              "config": {
+                "instructions": [
+                  "Review the workload description and features",
+                  "Assess if value proposition is clear to customers",
+                  "Check if benefits and use cases are well-defined"
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "1.2": {
+        "testNumber": "1.2",
+        "name": "Item has a clear icon",
+        "description": "Item must provide a clear, recognizable icon that visually represents the item type across the Fabric interface",
+        "reference": "https://aka.ms/fabricvisualskit",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "field": "artifacts.find(a => a.name === '{{itemName}}').icon.name"
+              }
+            },
+            "MANUAL": {
+              "config": {
+                "instructions": []
+              }
+            },
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".item-icon-vertical",
+                  ".item-icon-horizontal",
+                  ".item-icon-square"
+                ],
+                "description": "Filetype icons are comprised of a container and an interior Fluent system icon. There are 3 generic shapes: vertical, horizontal, and square. Some interior icons work better in specific shapes, so explore which shape is best.\n\nThis grid template displays the sizes we use: 20 / 24 / 32 / 40 / 48 / 64\nFor the workspace, workload L2 page and cards we use the 24x24px size.\n\nThe interior icon should be centered within the container. If an icon is composed of only/mostly strokes, and it needs more weight, you can adjust to 1.5px weight. General reference for interior icon sizing inside container:\n\n- 12px in 20px container\n- 14px in 24px container  \n- 20px in 32px container\n- 24px in 40px container\n- 28px in 48px container\n- 36px in 64px container\n\nMake sure interior icons are as centered as possible. All icons are drawn with 1px stroke unless otherwise stated. Item icon must follow the icon creation guidelines for consistency across the Fabric platform."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "1.2.1": {
+        "testNumber": "1.2.1",
+        "name": "Item has a clear active icon",
+        "description": "Item must provide a distinct active state icon to indicate when the item is selected or in focus.",
+        "reference": "https://aka.ms/fabricvisualskit",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "field": "artifacts.find(a => a.name === '{{itemName}}').activeIcon.name"
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "1.3": {
+        "testNumber": "1.3",
+        "name": "Item has a clear title in create menu",
+        "description": "Item must display a clear title in the create menu that matches the item's display name for consistency",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "isAssetLocal": true,
+                "field": "product.createExperience.cards.find(c => c.artifactType === '{{itemName}}')?.title",
+                "fieldCheckEqual": "artifacts.find(a => a.name === '{{itemName}}').displayName"
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "1.4": {
+        "testNumber": "1.4",
+        "name": "Item has a clear subtitle in create menu",
+        "description": "Item must provide a concise, informative subtitle in the create menu that describes the item's purpose or key features",
+        "reference": "https://aka.ms/fabricvisualskit",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "isAssetLocal": true,
+                "field": "product.createExperience.cards.find(c => c.artifactType === '{{itemName}}')?.description"
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "1.5": {
+        "testNumber": "1.5",
+        "name": "Item can be favorited in the \"new\" menu",
+        "description": "Item must support favoriting functionality in the 'new' menu to allow users to quickly access frequently used items",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANUAL": {
+              "config": {
+                "instructions": [
+                  "Try to favorite the item"
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      }
+    },
+    "creationFlow": {
+      "2.1": {
+        "testNumber": "2.1",
+        "name": "Item Creation Experience",
+        "description": "Item creation flow must follow Fabric design guidelines providing a consistent, intuitive experience for users",
+        "reference": "https://aka.ms/fabricvisualskit",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANUAL": {
+              "config": {
+                "instructions": [
+                  "Item Creation experience follows the guidelines."
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "2.2": {
+        "testNumber": "2.2",
+        "name": "Item can be created in Creation Hub",
+        "description": "Item must be available for creation through the Fabric Creation Hub for centralized item creation",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "valueCheckEqual": true,
+                "field": "product.createExperience.cards.find(c => c.artifactType === '{{itemName}}')?.availableIn?.includes('create-hub')"
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "2.3": {
+        "testNumber": "2.3",
+        "name": "Item can be created in the Workspace menu",
+        "description": "Item must be available for creation through the workspace '+New' menu for contextual item creation",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "valueCheckEqual": true,
+                "field": "product.createExperience.cards.find(c => c.artifactType === '{{itemName}}')?.availableIn?.includes('workspace-plus-new')"
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "2.4": {
+        "testNumber": "2.4",
+        "name": "Platform create experience is configured",
+        "description": "Item creation must use Fabric's default naming experience (createItemDialogConfig in Product.json). Custom item creation flows are deprecated, if used they should avoid generating default names to prevent workspace clutter",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANUAL": {
+              "config": {
+                "instructions": [
+                  "Verify that the item creation is using the default item creation or no default names"
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "2.5": {
+        "testNumber": "2.5",
+        "name": "Item is persisted in the Workspace",
+        "description": "Created items must be immediately persisted and visible in the workspace after creation completes",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANUAL": {
+              "config": {
+                "instructions": [
+                  "Check if the item is persistent in the workspace after creation"
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "2.6": {
+        "testNumber": "2.6",
+        "name": "Item is in the multitasking menu and supports the behavior",
+        "description": "Items must appear in the multitasking menu and support switching between multiple open items seamlessly",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANUAL": {
+              "config": {
+                "instructions": [
+                  "Open more than one item and make sure they are showing up in the Multi tasking menu and are working"
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "2.7": {
+        "testNumber": "2.7",
+        "name": "Item creation works under *.powerbi.com and *.fabric.microsoft.com",
+        "description": "Item creation must function correctly on both powerbi.com and fabric.microsoft.com domains for cross-platform support",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANUAL": {
+              "config": {
+                "instructions": [
+                  "Test both domains"
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      }
+    },
+    "ribbon": {
+      "3.1": {
+        "testNumber": "3.1",
+        "name": "Item editor ribbon exists",
+        "description": "Item editor must implement with one ribbon interface for consistent user experience across Fabric. This ribbon should include all actions and controls necessary for item editing and it must be sticky on top above the canvas. The ribbon tabs can't be used to switch the view.",
+        "reference": "https://aka.ms/fabrictemplates",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".ribbon-container"
+                ],
+                "description": "Item editor must implement with one ribbon interface for consistent user experience across Fabric. This ribbon should include all actions and controls necessary for item editing and it must be sticky on top above the canvas. The ribbon tabs can't be used to switch the view."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "3.2": {
+        "testNumber": "3.2",
+        "name": "Item Editor ribbon actions are aligned with style guide",
+        "description": "Item Editor ribbon actions must use the fabric button component in subtle state. Any other component should be max height 32 px",
+        "reference": "https://fabricux-c6c9fchnggh3d5dn.b02.azurefd.net/?path=/docs/fabricweb_pre-release-button--docs",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".ribbon-button"
+                ],
+                "description": "Item Editor ribbon actions must use the fabric button component in subtle state. Any other component should be max height 32 px."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "3.3": {
+        "testNumber": "3.3",
+        "name": "Item editor ribbon has a \"Home\" tab",
+        "description": "Item Editor ribbon must include Home tab as the primary editor page. It also must be called \"Home\" and be the first tab in the ribbon. This is the first place users land when opening the item editor. Tabs are only switching the ribbon control and can't be used to switch the canvas.",
+        "reference": "https://aka.ms/fabricuikit",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".ribbon-tab"
+                ],
+                "description": "Item Editor ribbon must include Home tab as the primary editor page, it's also must called \"home\" and be the first tab in the ribbon. this is the first palace users will land when oppening the item editor."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "3.4": {
+        "testNumber": "3.4",
+        "name": "Item Editor ribbon implements a save button / AutoSave",
+        "description": "Item editor should provide either explicit save functionality or AutoSave to prevent data loss",
+        "reference": "https://www.figma.com/community/file/836835755999342788/microsoft-fluent-system-iconography",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".save-button"
+                ],
+                "description": "Item editor should implement either a save button or autosave functionality for user data protection. button is icon only."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": false
+          },
+          "GeneralAvailability": {
+            "required": false
+          }
+        }
+      },
+      "3.6": {
+        "testNumber": "3.6",
+        "name": "Item Editor ribbon Color - follows style guide",
+        "description": "Ribbon colors must follow Fabric style guidelines using approved color tokens and theme support. Example: Table changes from gray to red when it becomes Table Dismiss.",
+        "reference": "https://fabricux-c6c9fchnggh3d5dn.b02.azurefd.net/iframe?viewMode=docs&id=foundations-design-iconography--docs&globals=#color",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {}
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "3.7": {
+        "testNumber": "3.7",
+        "name": "Item Editor ribbon Typography - follows style guide",
+        "description": "Ribbon typography must use Fabric-approved fonts, sizes, and weights for consistent text display",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "3.8": {
+        "testNumber": "3.8",
+        "name": "Item Editor ribbon Elevation - follows style guide",
+        "description": "Ribbon elevation (shadow/depth) must follow Fabric guidelines to maintain proper visual layering",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "3.9": {
+        "testNumber": "3.9",
+        "name": "Item Editor ribbon Border radius - follows style guide",
+        "description": "Ribbon border radius must follow Fabric guidelines for consistent rounded corner styling",
+        "reference": "https://aka.ms/fabrictemplates",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "3.10": {
+        "testNumber": "3.10",
+        "name": "Item Editor ribbon Spacing and layouts - follows style guide",
+        "description": "Ribbon spacing and layout must use Fabric-approved padding, margins, and grid systems for visual consistency",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".ribbon-container",
+                  ".ribbon-group",
+                  ".ribbon-section"
+                ],
+                "description": "Ribbon spacing and layout must use Fabric-approved padding, margins, and grid systems for visual consistency. Ribbon spacing and layouts of the buttons: if placing buttons next to each other than use 0px spacing. When adding border line between buttons use 4px spacing on the left and right sides. If placing different components e.g. dropdown use 4px spacing between them."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "3.11": {
+        "testNumber": "3.2.10",
+        "name": "Item Editor ribbon Tooltips - follows style guide",
+        "description": "Ribbon tooltips must follow Fabric guidelines for content, timing, and placement to aid user understanding",
+        "reference": "https://fabricux-c6c9fchnggh3d5dn.b02.azurefd.net/?path=/docs/fabricweb_pre-release-tooltip--docs",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      }
+    },
+    "canvas": {
+      "4.1": {
+        "testNumber": "4.1",
+        "name": "Canvas border - follows style guide",
+        "description": "Canvas border styling must follow Fabric guidelines for color, width, and border radius",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".canvas-container",
+                  ".editor-canvas",
+                  "[data-testid=\"main-canvas\""
+                ],
+                "description": "Canvas border styling must follow Fabric guidelines for color, width, and border radius. Canvas must implement proper border styling according to Fabric design standards."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "4.2": {
+        "testNumber": "4.2",
+        "name": "Colors - follows style guide",
+        "description": "Canvas colors should follow Fabric style guidelines using semantic color tokens and theme support",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".canvas-background",
+                  ".canvas-surface",
+                  ".editor-surface"
+                ],
+                "description": "Canvas colors should follow Fabric style guidelines using semantic color tokens and theme support. Canvas colors must follow Fabric design system color guidelines for consistency."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": false
+          },
+          "GeneralAvailability": {
+            "required": false
+          }
+        }
+      },
+      "4.3": {
+        "testNumber": "4.3",
+        "name": "Empty states - follows style guide",
+        "description": "If Empty state exists (recommended), it should follow Fabric guidelines providing helpful messaging and clear actions for users",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".empty-state",
+                  ".no-content",
+                  "[data-testid=\"empty-canvas\""
+                ],
+                "description": "If Empty state exists (recommended), it should follow Fabric guidelines providing helpful messaging and clear actions for users. Canvas must properly implement empty states to guide users when no content exists."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "4.4": {
+        "testNumber": "4.4",
+        "name": "Left drawer - follows style guide",
+        "description": "If left drawer panel exists it should follow Fabric guidelines for width, animation, and content organization",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".left-drawer",
+                  ".side-panel-left",
+                  "[data-testid=\"left-drawer\""
+                ],
+                "description": "If left drawer panel exists it should follow Fabric guidelines for width, animation, and content organization. Canvas may implement a left drawer for additional navigation or tools."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "4.5": {
+        "testNumber": "4.5",
+        "name": "Bottom Drawer - follows style guide",
+        "description": "If bottom drawer panel exists it should follow Fabric guidelines for height, animation, and content organization",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".bottom-drawer",
+                  ".footer-panel",
+                  "[data-testid=\"bottom-drawer\""
+                ],
+                "description": "If bottom drawer panel exists it should follow Fabric guidelines for height, animation, and content organization. Canvas may implement a bottom drawer for additional functionality."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "4.6": {
+        "testNumber": "4.6",
+        "name": "Tabs - follows style guide",
+        "description": "Tab components should follow Fabric guidelines for styling, interaction, and active state indication",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".canvas-tabs",
+                  ".editor-tabs",
+                  "[data-testid=\"canvas-tab\""
+                ],
+                "description": "Tab components should follow Fabric guidelines for styling, interaction, and active state indication. Canvas may implement tabs for organizing content within the editor."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "4.7": {
+        "testNumber": "4.7",
+        "name": "Switch controls - follows style guide",
+        "description": "If Switch/toggle controls exist they should follow Fabric guidelines for size, color, and interaction behavior",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {
+                "cssSelectors": [
+                  ".switch-control",
+                  ".toggle-switch",
+                  "[data-testid=\"canvas-switch\""
+                ],
+                "description": "If Switch/toggle controls exist they should follow Fabric guidelines for size, color, and interaction behavior. Canvas may implement switch controls for toggling functionality."
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "4.8": {
+        "testNumber": "4.8",
+        "name": "Canvas control - follows style guide",
+        "description": "Right drawer panel should follow Fabric guidelines for width, animation, and content organization",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      }
+    },
+    "navigation": {
+      "5.1": {
+        "testNumber": "5.1",
+        "name": "Multi-Level navigation ",
+        "description": "If multi level navigation between canvas levels (L1 to L2) is used it must follow Fabric guidelines for transitions, breadcrumbs, and back navigation",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      }
+    },
+    "popupDialog": {
+      "6.1": {
+        "testNumber": "6.1",
+        "name": "Popup dialog - follows style guide",
+        "description": "If popup dialogs are used  they must follow Fabric style guidelines for modal behavior, backdrop, and dismissal patterns",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "6.2": {
+        "testNumber": "6.2",
+        "name": "Color - follows style guide",
+        "description": "Dialog colors must follow Fabric guidelines using semantic color tokens for backgrounds, text, and borders",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "6.3": {
+        "testNumber": "6.3",
+        "name": "Typography - follows style guide",
+        "description": "Dialog typography must use Fabric-approved fonts, sizes, and hierarchy for headers, body text, and actions",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "6.4": {
+        "testNumber": "6.4",
+        "name": "Elevation - follows style guide",
+        "description": "Dialog elevation must follow Fabric guidelines to ensure proper visual layering above page content",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "6.1.5": {
+        "testNumber": "6.1.5",
+        "name": "Border radius - follows style guide",
+        "description": "Dialog border radius must follow Fabric guidelines for consistent rounded corner styling across modals",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "6.6": {
+        "testNumber": "6.6",
+        "name": "Spacing and layouts - follows style guide",
+        "description": "Dialog spacing and layout must use Fabric-approved padding, margins, and content organization patterns",
+        "reference": "",
+        "validation": {
+          "team": "UX",
+          "methods": {
+            "UX": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      }
+    },
+    "other": {
+      "7.1": {
+        "testNumber": "7.1",
+        "name": "Monitoring Hub integration",
+        "description": "Item should optionally integrate with Fabric Monitoring Hub to expose job execution and performance data",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANUAL": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": false
+          },
+          "GeneralAvailability": {
+            "required": false
+          }
+        }
+      },
+      "7.2": {
+        "testNumber": "7.2",
+        "name": "Actions in Workspace need to work",
+        "description": "If Actions in the workspace are used, all item actions (rename, delete, share, etc.) must function correctly",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANUAL": {
+              "config": {}
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": true
+          },
+          "GeneralAvailability": {
+            "required": true
+          }
+        }
+      },
+      "7.3": {
+        "testNumber": "7.3",
+        "name": "Trial experience",
+        "description": "Item should provide a sample or trial experience to help user explore features before committing to purchase.",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "UX": {
+              "config": {
+                "instructions": [
+                  "Check if the item is providing a sample experience"
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": false
+          },
+          "GeneralAvailability": {
+            "required": false
+          }
+        }
+      },
+      "7.4": {
+        "testNumber": "7.4",
+        "name": "Monetization experience",
+        "description": "Item should provide a sample or trial experience to help users explore features before committing",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "UX": {
+              "config": {
+                "instructions": [
+                  "Check if the item is providing a sample experience"
+                ]
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": false
+          },
+          "GeneralAvailability": {
+            "required": false
+          }
+        }
+      },
+      "7.5": {
+        "testNumber": "7.5",
+        "name": "Jobs to be done",
+        "description": "Item should define job types in the manifest to enable job tracking and monitoring integration",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "required": false,
+                "field": "artifacts.find(a => a.name === '{{itemName}}').artifactJobTypes"
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": false
+          },
+          "GeneralAvailability": {
+            "required": false
+          }
+        }
+      },
+      "7.6": {
+        "testNumber": "7.6",
+        "name": "Item Settings are used",
+        "description": "Item should implement settings panel for user configuration following Fabric patterns",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "field": "artifacts.find(a => a.name === '{{itemName}}').artifactSettings"
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": false
+          },
+          "GeneralAvailability": {
+            "required": false
+          }
+        }
+      },
+      "7.7": {
+        "testNumber": "7.7",
+        "name": "Custom Item Actions",
+        "description": "Item should define custom actions for the item in the workspace. All Actions need to work if defined.",
+        "reference": "",
+        "validation": {
+          "team": "PM",
+          "methods": {
+            "MANIFEST": {
+              "config": {
+                "required": false,
+                "field": "artifacts.find(a => a.name === '{{itemName}}').contextMenuItems.map(item => item.name)"
+              },
+              "MANUAL": {
+                "config": {}
+              }
+            }
+          }
+        },
+        "status": "PENDING",
+        "requirement": {
+          "Preview": {
+            "required": false
+          },
+          "GeneralAvailability": {
+            "required": false
+          }
+        }
+      }
+    }
+  }
+}

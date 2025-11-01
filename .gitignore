@@ -416,3 +416,13 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+Results/**/*
+browser-data/*
+tmp/*
+validator/node_modules/*
+validator/Results/*

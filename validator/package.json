@@ -1,0 +1,39 @@
+{
+  "name": "fabric-workload-validator",
+  "version": "1.0.0",
+  "description": "Microsoft Fabric Workload Validation Framework",
+  "main": "index.js",
+  "bin": {
+    "fabric-validator": "./index.js"
+  },
+  "scripts": {
+    "start": "node --no-deprecation index.js",
+    "validate": "node --no-deprecation index.js",
+    "validate:ado": "node --no-deprecation index.js --validationId",
+    "validate:workload": "node --no-deprecation index.js --workload",
+    "validate:resume": "node --no-deprecation index.js --resume",
+    "reject": "node --no-deprecation index.js --reject --validationId",
+    "approve": "node --no-deprecation index.js --approve --validationId",
+    "approve:conditional": "node --no-deprecation index.js --approve --conditional --validationId",
+    "status": "node --no-deprecation index.js --status --validationId",
+    "print-testcases": "node --no-deprecation index.js --print-testcases",
+    "generate:customer-guidelines": "node --no-deprecation utils/mslearn_content_generator.js",
+    "generate:mslearn": "node --no-deprecation utils/mslearn_content_generator.js",
+    "generate:mslearn:publishing": "node --no-deprecation utils/mslearn_content_generator.js publishing-requirements",
+    "generate:mslearn:attestation": "node --no-deprecation utils/mslearn_content_generator.js vendor-attestation",
+    "generate:mslearn:all": "node --no-deprecation utils/mslearn_content_generator.js all"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "chrome-remote-interface": "^0.33.2",
+    "cli-progress": "^3.12.0",
+    "commander": "^14.0.1",
+    "dotenv": "^17.2.3",
+    "inquirer": "^8.2.5",
+    "jimp": "^0.22.12",
+    "ora": "^5.4.1",
+    "pdf-parse": "^1.1.1",
+    "puppeteer": "^24.25.0",
+    "winston": "^3.18.3"
+  }
+}
