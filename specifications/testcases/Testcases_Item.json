@@ -37,7 +37,7 @@
         "description": "Item must have a clear, descriptive display name that helps users understand its purpose and type. You can't use generic names (for example, AI, Agent,.. ) without any pre or suffix indicating the specialty, your company, or product.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -72,7 +72,7 @@
         "description": "Item must provide a clear, recognizable icon that visually represents the item type across the Fabric interface",
         "reference": "https://aka.ms/fabricvisualskit",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -112,7 +112,7 @@
         "description": "Item must provide a distinct active state icon to indicate when the item is selected or in focus.",
         "reference": "https://aka.ms/fabricvisualskit",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -137,7 +137,7 @@
         "description": "Item must display a clear title in the create menu that matches the item's display name for consistency",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -164,7 +164,7 @@
         "description": "Item must provide a concise, informative subtitle in the create menu that describes the item's purpose or key features",
         "reference": "https://aka.ms/fabricvisualskit",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -190,7 +190,7 @@
         "description": "Item must support favoriting functionality in the 'new' menu to allow users to quickly access frequently used items",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -219,7 +219,7 @@
         "description": "Item creation flow must follow Fabric design guidelines providing a consistent, intuitive experience for users",
         "reference": "https://aka.ms/fabricvisualskit",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -246,7 +246,7 @@
         "description": "Item must be available for creation through the Fabric Creation Hub for centralized item creation",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -272,7 +272,7 @@
         "description": "Item must be available for creation through the workspace '+New' menu for contextual item creation",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -298,7 +298,7 @@
         "description": "Item creation must use Fabric's default naming experience (createItemDialogConfig in Product.json). Custom item creation flows are deprecated, if used they should avoid generating default names to prevent workspace clutter",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -325,7 +325,7 @@
         "description": "Created items must be immediately persisted and visible in the workspace after creation completes",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -352,7 +352,7 @@
         "description": "Items must appear in the multitasking menu and support switching between multiple open items seamlessly",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -379,7 +379,7 @@
         "description": "Item creation must function correctly on both powerbi.com and fabric.microsoft.com domains for cross-platform support",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -408,7 +408,7 @@
         "description": "Item editor must implement with one ribbon interface for consistent user experience across Fabric. This ribbon should include all actions and controls necessary for item editing and it must be sticky on top above the canvas. The ribbon tabs can't be used to switch the view.",
         "reference": "https://aka.ms/fabrictemplates",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -436,7 +436,7 @@
         "description": "Item Editor ribbon actions must use the fabric button component in subtle state. Any other component should be max height 32 px",
         "reference": "https://fabricux-c6c9fchnggh3d5dn.b02.azurefd.net/?path=/docs/fabricweb_pre-release-button--docs",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -464,7 +464,7 @@
         "description": "Item Editor ribbon must include Home tab as the primary editor page. It also must be called \"Home\" and be the first tab in the ribbon. This is the first place users land when opening the item editor. Tabs are only switching the ribbon control and can't be used to switch the canvas.",
         "reference": "https://aka.ms/fabricuikit",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -492,7 +492,7 @@
         "description": "Item editor should provide either explicit save functionality or AutoSave to prevent data loss",
         "reference": "https://www.figma.com/community/file/836835755999342788/microsoft-fluent-system-iconography",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -520,7 +520,7 @@
         "description": "Ribbon colors must follow Fabric style guidelines using approved color tokens and theme support. Example: Table changes from gray to red when it becomes Table Dismiss.",
         "reference": "https://fabricux-c6c9fchnggh3d5dn.b02.azurefd.net/iframe?viewMode=docs&id=foundations-design-iconography--docs&globals=#color",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {}
           }
@@ -541,7 +541,7 @@
         "description": "Ribbon typography must use Fabric-approved fonts, sizes, and weights for consistent text display",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -564,7 +564,7 @@
         "description": "Ribbon elevation (shadow/depth) must follow Fabric guidelines to maintain proper visual layering",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -587,7 +587,7 @@
         "description": "Ribbon border radius must follow Fabric guidelines for consistent rounded corner styling",
         "reference": "https://aka.ms/fabrictemplates",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -610,7 +610,7 @@
         "description": "Ribbon spacing and layout must use Fabric-approved padding, margins, and grid systems for visual consistency",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -640,7 +640,7 @@
         "description": "Ribbon tooltips must follow Fabric guidelines for content, timing, and placement to aid user understanding",
         "reference": "https://fabricux-c6c9fchnggh3d5dn.b02.azurefd.net/?path=/docs/fabricweb_pre-release-tooltip--docs",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -665,7 +665,7 @@
         "description": "Canvas border styling must follow Fabric guidelines for color, width, and border radius",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -695,7 +695,7 @@
         "description": "Canvas colors should follow Fabric style guidelines using semantic color tokens and theme support",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -725,7 +725,7 @@
         "description": "If Empty state exists (recommended), it should follow Fabric guidelines providing helpful messaging and clear actions for users",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -755,7 +755,7 @@
         "description": "If left drawer panel exists it should follow Fabric guidelines for width, animation, and content organization",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -785,7 +785,7 @@
         "description": "If bottom drawer panel exists it should follow Fabric guidelines for height, animation, and content organization",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -815,7 +815,7 @@
         "description": "Tab components should follow Fabric guidelines for styling, interaction, and active state indication",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -845,7 +845,7 @@
         "description": "If Switch/toggle controls exist they should follow Fabric guidelines for size, color, and interaction behavior",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {
@@ -875,7 +875,7 @@
         "description": "Right drawer panel should follow Fabric guidelines for width, animation, and content organization",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -900,7 +900,7 @@
         "description": "If multi level navigation between canvas levels (L1 to L2) is used it must follow Fabric guidelines for transitions, breadcrumbs, and back navigation",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -925,7 +925,7 @@
         "description": "If popup dialogs are used  they must follow Fabric style guidelines for modal behavior, backdrop, and dismissal patterns",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -948,7 +948,7 @@
         "description": "Dialog colors must follow Fabric guidelines using semantic color tokens for backgrounds, text, and borders",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -971,7 +971,7 @@
         "description": "Dialog typography must use Fabric-approved fonts, sizes, and hierarchy for headers, body text, and actions",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -994,7 +994,7 @@
         "description": "Dialog elevation must follow Fabric guidelines to ensure proper visual layering above page content",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -1017,7 +1017,7 @@
         "description": "Dialog border radius must follow Fabric guidelines for consistent rounded corner styling across modals",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -1040,7 +1040,7 @@
         "description": "Dialog spacing and layout must use Fabric-approved padding, margins, and content organization patterns",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "UX": {
               "config": {}
@@ -1065,7 +1065,7 @@
         "description": "Item should optionally integrate with Fabric Monitoring Hub to expose job execution and performance data",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {}
@@ -1088,7 +1088,7 @@
         "description": "If Actions in the workspace are used, all item actions (rename, delete, share, etc.) must function correctly",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {}
@@ -1111,7 +1111,7 @@
         "description": "Item should provide a sample or trial experience to help user explore features before committing to purchase.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "UX": {
               "config": {
@@ -1138,7 +1138,7 @@
         "description": "Item should provide a sample or trial experience to help users explore features before committing",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "UX": {
               "config": {
@@ -1165,7 +1165,7 @@
         "description": "Item should define job types in the manifest to enable job tracking and monitoring integration",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -1191,7 +1191,7 @@
         "description": "Item should implement settings panel for user configuration following Fabric patterns",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -1216,7 +1216,7 @@
         "description": "Item should define custom actions for the item in the workspace. All Actions need to work if defined.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {

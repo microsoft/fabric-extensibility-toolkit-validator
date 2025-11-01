@@ -357,9 +357,11 @@ class ValidationTaskBase {
      * @param {string} step - Step emoji or identifier
      * @param {string} message - Message to log
      * @param {string} additional - Additional prefix (default: '')
+     * @param {boolean} newline - Whether to add newline at the end (default: false)
      */
-    logStep(step, message, additional='') {
-        console.log(chalk.cyan(`\n${additional}${step} ${message}`));
+    logStep(step, message, additional='', newline=false) {
+        const output = `\n${additional}${step} ${message}${newline ? '\n' : ''}`;
+        console.log(chalk.cyan(output));
         this.logger.debug(`${additional}${step} ${message}`);
     }
 
@@ -367,9 +369,15 @@ class ValidationTaskBase {
      * Log a success message
      * @param {string} message - Message to log
      * @param {string} additional - Additional prefix (default: '')
+     * @param {boolean} newline - Whether to add newline at the end (default: false)
      */
-    logSuccess(message, additional='') {
-        console.log(chalk.green(`${additional}   ✅ ${message}`));
+    logSuccess(message, additional='', newline=false) {
+        // Skip logging if message is empty or undefined
+        if (!message || message.trim() === '') {
+            return;
+        }
+        const output = `${additional}   ✅ ${message}${newline ? '\n' : ''}`;
+        console.log(chalk.green(output));
         this.logger.debug(`${additional}   ✅ ${message}`);
     }
 
@@ -377,9 +385,15 @@ class ValidationTaskBase {
      * Log a warning message
      * @param {string} message - Message to log
      * @param {string} additional - Additional prefix (default: '')
+     * @param {boolean} newline - Whether to add newline at the end (default: false)
      */
-    logWarning(message, additional='') {
-        console.log(chalk.yellow(`${additional}   ⚠️  ${message}`));
+    logWarning(message, additional='', newline=false) {
+        // Skip logging if message is empty or undefined
+        if (!message || message.trim() === '') {
+            return;
+        }
+        const output = `${additional}   ⚠️  ${message}${newline ? '\n' : ''}`;
+        console.log(chalk.yellow(output));
         this.logger.debug(`${additional}   ⚠️  ${message}`);
     }
 
@@ -388,9 +402,11 @@ class ValidationTaskBase {
      * @param {string} message - Error message to log
      * @param {Error} error - Error object (optional)
      * @param {string} additional - Additional prefix (default: '')
+     * @param {boolean} newline - Whether to add newline at the end (default: false)
      */
-    logError(message, error, additional='') {
-        console.log(chalk.red(`${additional}   ❌ ${message}`));
+    logError(message, error, additional='', newline=false) {
+        const output = `${additional}   ❌ ${message}${newline ? '\n' : ''}`;
+        console.log(chalk.red(output));
         this.logger.debug(`${additional}   ❌ ${message}`);
         if (error && process.env.DEBUG) {
             console.error(error.stack);
@@ -401,9 +417,15 @@ class ValidationTaskBase {
      * Log an informational message
      * @param {string} message - Message to log
      * @param {string} additional - Additional prefix (default: '')
+     * @param {boolean} newline - Whether to add newline at the end (default: false)
      */
-    logInfo(message, additional='') {
-        console.log(chalk.white(`${additional}   ${message}`));
+    logInfo(message, additional='', newline=false) {
+        // Skip logging if message is empty or undefined
+        if (!message || message.trim() === '') {
+            return;
+        }
+        const output = `${additional}   ${message}${newline ? '\n' : ''}`;
+        console.log(chalk.white(output));
         this.logger.debug(`${additional}   ${message}`);
     }
 

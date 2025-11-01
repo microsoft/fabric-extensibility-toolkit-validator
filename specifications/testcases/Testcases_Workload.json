@@ -33,7 +33,7 @@
         "description": "Workload must clearly articulate its value proposition, benefits, and use cases to help customers understand how it solves their business problems",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -62,7 +62,7 @@
         "description": "Workload must provide a valid, accessible HTTPS link to terms of use in the manifest",
         "reference": "https://learn.microsoft.com/fabric/governance/governance-compliance-overview",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -93,7 +93,7 @@
         "description": "Workload must provide a valid, accessible HTTPS link to privacy policy in the manifest",
         "reference": "https://learn.microsoft.com/fabric/extensibility-toolkit/manifest-overview",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -124,7 +124,7 @@
         "description": "Workload must have a published marketplace offer with a valid, accessible license URL",
         "reference": "https://learn.microsoft.com/en-us/marketplace/",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -155,7 +155,7 @@
         "description": "The offer link needs to point to Azure Marketplace or AppSource.",
         "reference": "https://learn.microsoft.com/en-us/legal/marketplace/certification-policies#1000-software-as-a-service-saas",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -190,7 +190,7 @@
         "description": "Workload must display a clear, professional publisher name that helps customers identify the vendor",
         "reference": "https://learn.microsoft.com/en-us/marketplace/",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -224,7 +224,7 @@
         "description": "Publisher name must be consistent between the workload manifest and Azure Marketplace listing to avoid customer confusion",
         "reference": "https://learn.microsoft.com/en-us/marketplace/",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -251,7 +251,7 @@
         "description": "Workload must provide a valid, accessible HTTPS link to certification attestation documentation",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -290,7 +290,7 @@
         "description": "Workload must provide learning materials or getting started guides to help new users onboard successfully",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -322,7 +322,7 @@
         "description": "Workload must include visual content (images or videos) in the 'At a glance' section to demonstrate functionality",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -355,7 +355,7 @@
         "description": "Learning material links must direct users to stable, static documentation pages rather than dynamic or temporary content",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -388,7 +388,7 @@
         "description": "Workload must provide a valid, accessible HTTPS link to comprehensive product documentation",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -421,7 +421,7 @@
         "description": "Workload must register a valid Microsoft Entra application with proper GUID format and configuration",
         "reference": "https://learn.microsoft.com/fabric/workload-development-kit/authentication-concept",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -451,7 +451,7 @@
         "description": "The workload must take a static dependency on https://analysis.windows.net/powerbi/api/Fabric.Extend scope and get user consent for it. Workload Development Kit infrastructure helps to implement the consent flow, but the responsibility is with the workload owner to take dependency on Fabric.Extend scope and ensure consent is granted. Fabric reserves the rights to block the integration with a workload for which the consent isn't granted.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -481,7 +481,7 @@
         "description": "The redirect must land in Fabric for The Extensibility Authentication redirect URL must return a minimal HTML page that only executes windows.close() JavaScript without other content",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -511,7 +511,7 @@
         "description": "Workload should request only essential Microsoft Entra scopes to minimize permissions and follow principle of least privilege",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -538,7 +538,7 @@
         "description": "OneLake is where data is stored in Fabric. Workloads need to integrate with it to store data in the standard formats supported by the platform so that other services can take advantage of it.",
         "reference": "https://learn.microsoft.com/fabric/onelake/onelake-overview",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -565,7 +565,7 @@
         "description": "Workload must support Microsoft Entra Conditional Access policies for enterprise security requirements",
         "reference": "https://learn.microsoft.com/fabric/workload-development-kit/authentication-concept",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -592,7 +592,7 @@
         "description": "Workload must provide monitoring and diagnostic capabilities for customers to troubleshoot and track usage",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -620,7 +620,7 @@
         "description": "Fabric sharing strategy is focused on allowing customers to collaborate with their business partners, customers, vendors, subsidiaries, etc. It also means users from other tenants can potentially be granted access to items partners are creating.",
         "reference": "https://learn.microsoft.com/fabric/security/security-b2b",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -647,7 +647,7 @@
         "description": "Fabric commits to a seamless service availability to customers. We recognize the importance of planning for unforeseen events in a world of uncertainties. We ask partners providing workloads to customers within Fabric to define Business Continuity and Disaster Recovery (BCDR) plans designed to tackle unplanned disasters and recovery steps.",
         "reference": "https://learn.microsoft.com/en-us/azure/reliability/reliability-fabric",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -674,7 +674,7 @@
         "description": "Performance is an important requirement for Fabric customers. We recommend our partners to think about performance in the context of their workload and take measures to test and track performance of their Items.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -701,7 +701,7 @@
         "description": "To ensure that you can meet customer expectations independent of their home or capacity region, partners need to think about how they want to align with Fabric regions and clouds. Availability in certain regions also impacts your Data Residency commitments.",
         "reference": "https://learn.microsoft.com/fabric/admin/region-availability",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -728,7 +728,7 @@
         "description": "The workload and all Item types the partner provides as part of it need to comply with the Fabric UX guidelines.",
         "reference": "https://aka.ms/fabricux",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -755,7 +755,7 @@
         "description": "English has to be the default language. Content can be localized if you decide to do it. In this case add the supported languages to your attestation page.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -785,7 +785,7 @@
         "description": "Workload must have a clear, descriptive name that helps users understand its purpose at a glance. You can't use generic terms (for example AI, Agent, ..) without prefix or suffix to differentiate from others on the platform.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {}
           }
@@ -806,7 +806,7 @@
         "description": "Workload must provide custom, professional icons, and images that are distinct from default placeholders and represent the brand",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST_IMAGE_ASSETS": {}
           }
@@ -827,7 +827,7 @@
         "description": "Product icon must meet dimension requirements (240x240) and be visually clear and recognizable",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "IMAGE": {
               "config": {
@@ -852,7 +852,7 @@
         "description": "Favicon must be provided in the manifest with appropriate dimensions and clarity for browser tab display",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -882,7 +882,7 @@
         "description": "Custom action icons must meet dimension requirements and be clear, recognizable representations of their functions",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "IMAGES": {
               "config": {
@@ -907,7 +907,7 @@
         "description": "Create experience icons must meet dimension requirements and provide clear visual representation for item creation",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "IMAGES": {
               "config": {
@@ -932,7 +932,7 @@
         "description": "Small create experience icons must meet dimension requirements and remain clear at reduced sizes",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "IMAGES": {
               "config": {
@@ -957,7 +957,7 @@
         "description": "Tab icons must meet dimension requirements and be visually distinct to aid navigation",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "IMAGES": {
               "config": {
@@ -982,7 +982,7 @@
         "description": "Active tab icons must meet dimension requirements and provide clear visual indication of selected state",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "IMAGES": {
               "config": {
@@ -1007,7 +1007,7 @@
         "description": "Workload must provide a clear, concise slogan/subtitle that complements the name and communicates key value",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -1034,7 +1034,7 @@
         "description": "Workload must provide a comprehensive description that explains features, capabilities, and use cases",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -1061,7 +1061,7 @@
         "description": "Workload Hub card must include a concise description optimized for the card display format",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -1088,7 +1088,7 @@
         "description": "Workload must provide a banner image with exact dimensions of 1920x240 pixels for the info page header",
         "reference": "",
         "validation": {
-          "team": "UX",
+          "group": "UX",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -1121,7 +1121,7 @@
         "description": "Gallery videos must focus exclusively on product features without displaying third-party advertisements or unrelated content",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -1148,7 +1148,7 @@
         "description": "Microsoft customers entrust Fabric with their most sensitive data. As partners implementing workloads can have access to this data, they also have a responsibility to protect that data. We request workloads to go through a security assessment, a security review, and attest that they completed it and remediated any issues discovered in the process.",
         "reference": "https://learn.microsoft.com/fabric/governance/governance-compliance-overview#secure-protect-and-comply",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1175,7 +1175,7 @@
         "description": "Workload must obtain Microsoft Entra ID tokens exclusively through the Fabric host before invoking any Fabric JavaScript functions",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1203,7 +1203,7 @@
         "description": "Workload must use only the official Fabric Workload Client SDK JavaScript APIs for obtaining Microsoft Entra tokens, no custom implementations",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1230,7 +1230,7 @@
         "description": "Workload must not rely on third-party cookies; only essential HTTP-only cookies after authentication are permitted",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1257,7 +1257,7 @@
         "description": "Microsoft Entra application name and publisher must align with the workload name to ensure clear identity and avoid user confusion",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANUAL": {
               "config": {
@@ -1282,7 +1282,7 @@
         "description": "Microsoft customers entrust Fabric with their most sensitive data. As such, partners that build workloads also have a responsibility to protect that data when they access it. To that end we request that every workload goes through a privacy assessment and a privacy review.",
         "reference": "https://learn.microsoft.com/fabric/governance/governance-compliance-overview#secure-protect-and-comply",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1309,7 +1309,7 @@
         "description": "Workload owners can only use essential HTTP-only cookies. Workload can use them only after positively authenticating the user. Only use same-origin cookies",
         "reference": "https://european-union.europa.eu/cookies_en",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1336,7 +1336,7 @@
         "description": "Partner workloads aren't to use, write, or rely on third-party cookies",
         "reference": "https://european-union.europa.eu/cookies_en",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1363,7 +1363,7 @@
         "description": "Publisher must only obtain any Microsoft Entra token using the JavaScript APIs provided by the Fabric Workload Client SDK",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1390,7 +1390,7 @@
         "description": "Fabric is making an Enterprise Promise around data not leaving the geography of the tenant for stored data and data in transit. As a workload you're showing up in Fabric directly and users need to be aware what your commitments to Data Residency are. In the attestation, you need to define what our commitments are to the Data Residency of customer data.",
         "reference": "https://azure.microsoft.com/explore/global-infrastructure/data-residency/",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1417,7 +1417,7 @@
         "description": "Within the Attestation Document you can show customers how your app handles security, data, and compliance. In this self-assessment, the Workload developer describes the Workload's security attributes and data-handling practices. The publisher attestation document should be hosted on the partner website. If applicable to your customers, align with more Fabric certifications.",
         "reference": "https://learn.microsoft.com/fabric/governance/governance-compliance-overview",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1446,7 +1446,7 @@
         "description": "Partner workloads are becoming an integral part of Fabric therefore our support teams need to be aware how you want to be contacted in case customers are reaching out to us directly. Partners need to provide the contact details as part of the publishing process to us.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1473,7 +1473,7 @@
         "description": "Partners are responsible to define and document their support parameters (Service level agreement, contact methods, etc.). This information needs to be linked from the Workload page and should always be accessible to customers. In addition, the Marketplace criteria need to be taken into account for the listing of the SaaS offer.",
         "reference": "https://learn.microsoft.com/en-us/partner-center/marketplace-offers/marketplace-criteria-content-validation",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1500,7 +1500,7 @@
         "description": "Workload must provide a valid, accessible HTTPS link to help resources and support documentation",
         "reference": "https://learn.microsoft.com/fabric/workload-development-kit/supportability",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "MANIFEST": {
               "config": {
@@ -1531,7 +1531,7 @@
         "description": "Product details page must clearly display support contact information for customer assistance",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1559,7 +1559,7 @@
         "description": "Partners need to host a website that shows their service health and availability to customers. This information can be included in the Supportability page.",
         "reference": "",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1588,7 +1588,7 @@
         "description": "Microsoft Fabric's lifecycle management tools enable efficient product development, continuous updates, fast releases, and ongoing feature enhancements.",
         "reference": "https://learn.microsoft.com/fabric/cicd/cicd-overview",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1615,7 +1615,7 @@
         "description": "In Fabric, you can configure and use an endpoint that allows your organization to access Fabric privately.",
         "reference": "https://learn.microsoft.com/fabric/security/security-private-links-use",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1642,7 +1642,7 @@
         "description": "The OneLake data hub makes it easy to find, explore, and use the Fabric data items in your organization that you have access to. It provides information about the items and entry points for working with them. If you're implementing a Data Item, show up in the Data Hub as well.",
         "reference": "https://learn.microsoft.com/fabric/governance/onelake-catalog-overview",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1669,7 +1669,7 @@
         "description": "In modern business intelligence (BI) projects, understanding the flow of data from the data source to its destination can be a challenge. The challenge is even bigger if you built advanced analytical projects spanning multiple data sources, data items, and dependencies. Questions like \"What happens if I change this data?\" or \"Why isn't this report up to date?\" can be hard to answer.",
         "reference": "https://learn.microsoft.com/fabric/governance/lineage",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1696,7 +1696,7 @@
         "description": "Sensitivity labels from Microsoft Purview Information Protection on items can guard your sensitive content against unauthorized data access and leakage. They're a key component in helping your organization meet its governance and compliance requirements. Labeling your data correctly with sensitivity labels ensures that only authorized people can access your data.",
         "reference": "https://learn.microsoft.com/fabric/fundamentals/apply-sensitivity-labels",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {
@@ -1723,7 +1723,7 @@
         "description": "For partners that are using Export functionality within their Item they need to follow the guidelines.",
         "reference": "https://learn.microsoft.com/fabric/fundamentals/apply-sensitivity-labels",
         "validation": {
-          "team": "PM",
+          "group": "Product",
           "methods": {
             "ATTESTATION": {
               "config": {

@@ -40,7 +40,7 @@ Object.keys(data.testCases).forEach(categoryKey => {
     });
     
     sortedTests.forEach(([key, test]) => {
-        const team = test.validation?.team || 'N/A';
+        const group = test.validation?.group || 'N/A';
         const methods = test.validation?.methods ? Object.keys(test.validation.methods).join(', ') : 'None';
         const previewReq = test.requirement?.Preview?.required ? '✅' : '⚠️';
         const gaReq = test.requirement?.GeneralAvailability?.required ? '✅' : '⚠️';
@@ -49,7 +49,7 @@ Object.keys(data.testCases).forEach(categoryKey => {
         const hasUXDesc = test.validation?.methods?.UX?.config?.description ? '📝' : '';
         
         console.log(`   ${test.testNumber.padEnd(8)} ${test.name}`);
-        console.log(`      Team: ${team.padEnd(4)} | Methods: ${methods.padEnd(20)} | Preview: ${previewReq} | GA: ${gaReq} ${hasUXDesc}`);
+        console.log(`      Group: ${group.padEnd(4)} | Methods: ${methods.padEnd(20)} | Preview: ${previewReq} | GA: ${gaReq} ${hasUXDesc}`);
         
         // Show UX description if available
         if (hasUXDesc) {

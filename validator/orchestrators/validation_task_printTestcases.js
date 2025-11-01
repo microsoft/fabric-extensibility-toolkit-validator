@@ -83,27 +83,27 @@ class ValidationTaskPrintTestcases extends ValidationTaskBase {
                 const testNumber = testCase.testNumber || testKey;
                 const name = testCase.name || 'No name';
                 
-                // Extract team and validation methods
-                const team = this._extractTeam(testCase);
+                // Extract group and validation methods
+                const group = this._extractGroup(testCase);
                 const methods = this._extractValidationMethods(testCase);
                 const methodsStr = methods.length > 0 ? `[${methods.join(', ')}]` : '[No validation methods]';
 
-                // Print in requested format: # {testNumber} {name} [TEAM] [{methods}]
-                console.log(`# ${testNumber} ${name} ${team} ${methodsStr}`);
+                // Print in requested format: # {testNumber} {name} [GROUP] [{methods}]
+                console.log(`# ${testNumber} ${name} ${group} ${methodsStr}`);
             }
         }
     }
 
     /**
-     * Extract team from a test case
+     * Extract group from a test case
      * @private
      */
-    _extractTeam(testCase) {
-        if (!testCase.validation || !testCase.validation.team) {
-            return '[NO TEAM]';
+    _extractGroup(testCase) {
+        if (!testCase.validation || !testCase.validation.group) {
+            return '[NO GROUP]';
         }
 
-        return `[${testCase.validation.team}]`;
+        return `[${testCase.validation.group}]`;
     }
 
     /**

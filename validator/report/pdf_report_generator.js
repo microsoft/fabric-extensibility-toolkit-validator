@@ -257,21 +257,27 @@ ${this.markdownToHtml(markdown)}
      * @returns {Promise<string>} - Path to PDF file
      */
     async convertHtmlToPdf(htmlPath) {
+        let browser;
         try {
             
             this.logger.debug('   🎭 Launching headless browser...');
             
-            const browser = await puppeteer.launch({
+            browser = await puppeteer.launch({
                 headless: 'new',
                 args: ['--no-sandbox', '--disable-setuid-sandbox']
             });
             
             const page = await browser.newPage();
             
+            // Set longer timeouts for PDF generation with large reports
+            page.setDefaultTimeout(120000); // 2 minutes for all operations
+            page.setDefaultNavigationTimeout(120000); // 2 minutes for navigation
+            
             // Load HTML file
             const htmlContent = await fs.readFile(htmlPath, 'utf8');
             await page.setContent(htmlContent, {
-                waitUntil: 'networkidle0'
+                waitUntil: 'networkidle0',
+                timeout: 120000 // 2 minutes timeout for large reports
             });
             // Generate PDF path - replace .html with .pdf
             // Input: {workload}-{stage}-Validation_Report.html
@@ -292,14 +298,27 @@ ${this.markdownToHtml(markdown)}
                 preferCSSPageSize: true
             });
             
-            await browser.close();
-            
             return pdfPath;
             
         } catch (error) {
-            console.error(`   ❌ Puppeteer PDF generation failed: ${error.message}`);
-            console.error(`   💡 Tip: Ensure Puppeteer is installed: npm install puppeteer`);
+            // Enhanced error handling with timeout detection
+            if (error.message.includes('timeout') || error.message.includes('Navigation timeout')) {
+                console.error(`   ❌ Puppeteer PDF generation failed: Timeout (content too large or slow)`);
+                console.error(`   💡 Tip: Try generating smaller reports or check network connectivity`);
+            } else {
+                console.error(`   ❌ Puppeteer PDF generation failed: ${error.message}`);
+                console.error(`   💡 Tip: Ensure Puppeteer is installed: npm install puppeteer`);
+            }
             throw new Error(`Failed to generate PDF using Puppeteer: ${error.message}`);
+        } finally {
+            // Ensure browser is properly closed
+            if (browser) {
+                try {
+                    await browser.close();
+                } catch (closeError) {
+                    this.logger.debug(`Warning: Failed to close browser: ${closeError.message}`);
+                }
+            }
         }
     }
 

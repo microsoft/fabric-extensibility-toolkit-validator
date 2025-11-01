@@ -6,6 +6,7 @@ const chalk = require('chalk');
 const inquirer = require('inquirer');
 const ValidationTaskBase = require('./validation_task_base');
 const ValidationContext = require('./validation_context');
+const { getGroupChoices, getDefaultGroups, isValidGroup } = require('../validators/test_groups');
 
 
 class ValidationTaskTest extends ValidationTaskBase {
@@ -170,48 +171,43 @@ class ValidationTaskTest extends ValidationTaskBase {
         const availableMethods = this.validationEngine.getRegisteredMethods();
         const allMethods = Array.from(availableMethods);
 
-        this.logInfo(`📦 Validators registered: ${allMethods.join(', ')}\n`);
-
-        // Select teams
-        const teamAnswer = await inquirer.prompt([
+        // Select groups
+        const groupAnswer = await inquirer.prompt([
             {
                 type: 'checkbox',
-                name: 'teams',
-                message: '👥 Select teams to validate for:',
-                choices: [
-                    { name: 'Product tests', value: 'PM', checked: true },
-                    { name: 'User Experience tests', value: 'UX', checked: true }
-                ],
+                name: 'groups',
+                message: '👥 Select groups to validate for:',
+                choices: getGroupChoices(),
                 validate: (input) => {
                     if (input.length === 0) {
-                        return 'Please select at least one team';
+                        return 'Please select at least one group';
                     }
                     return true;
                 }
             }
         ]);
        
-        // Build result with all methods and selected teams
+        // Build result with all methods and selected groups
         const answers = {
-            teams: teamAnswer.teams,
+            groups: groupAnswer.groups,
             methods: allMethods,
             runAll: false
         };
 
         this.logInfo(`📊 Validation scope:`);
-        this.logInfo(`   Teams: ${teamAnswer.teams.join(', ')}`);
+        this.logInfo(`   Groups: ${groupAnswer.groups.join(', ')}`);
         this.logInfo(`   Methods: All available (${answers.methods.join(', ')})\n`);
 
         return answers;
     }
 
     /**
-     * Filter tests based on validation scope (methods, teams)
+     * Filter tests based on validation scope (methods, groups)
      * 
      * This method provides centralized filtering logic that works with both workload
      * and item test structures. It filters tests based on:
      * - Validation methods (MANIFEST_VALIDATOR, LINK_VALIDATOR, etc.)
-     * - Team assignments (PM, UX, Engineering)
+     * - Group assignments (Product, UX, Engineering)
      * - runAll flag (bypasses all filtering)
      * 
      * @param {Array<Object>} tests - Array of test objects to filter
@@ -221,14 +217,14 @@ class ValidationTaskTest extends ValidationTaskBase {
      * @param {Object} scope - Validation scope with filtering criteria
      * @param {boolean} scope.runAll - If true, return all tests without filtering
      * @param {Array<string>} scope.methods - Array of validation method names to include
-     * @param {Array<string>} scope.teams - Array of team names to include
+     * @param {Array<string>} scope.groups - Array of group names to include
      * @returns {Array<Object>} Filtered array of tests matching the scope criteria
      * 
      * @example
      * const scope = {
      *   runAll: false,
      *   methods: ['MANIFEST_VALIDATOR', 'LINK_VALIDATOR'],
-     *   teams: ['PM', 'UX']
+     *   groups: ['Product', 'UX']
      * };
      * const filtered = this.filterTestsByScope(allTests, workloadValidation, scope);
      * console.log(`Running ${filtered.length} tests`);
@@ -239,7 +235,7 @@ class ValidationTaskTest extends ValidationTaskBase {
             return tests;
         }
 
-        // Filter tests based on validation methods and team
+        // Filter tests based on validation methods and group
         return tests.filter(test => {
             // Get test data from testCases structure
             const testData = validationData.testCases[test.category]?.[test.testNumber];
@@ -265,14 +261,14 @@ class ValidationTaskTest extends ValidationTaskBase {
                 }
             }
 
-            // Check team assignment
-            if (scope.teams && scope.teams.length > 0) {
-                if (testData.validation && testData.validation.team) {
-                    if (!scope.teams.includes(testData.validation.team)) {
-                        return false; // Test is assigned to a team that's not selected
+            // Check group assignment
+            if (scope.groups && scope.groups.length > 0) {
+                if (testData.validation && testData.validation.group) {
+                    if (!scope.groups.includes(testData.validation.group)) {
+                        return false; // Test is assigned to a group that's not selected
                     }
                 }
-                // If no team assignment, include it (default behavior)
+                // If no group assignment, include it (default behavior)
             }
 
             return true; // Test passed all filters
@@ -406,7 +402,7 @@ class ValidationTaskTest extends ValidationTaskBase {
     }
 
     async runValidationsItems(scope) {
-        this.logStep('Validating Items...\n');
+        this.logStep('📋', 'Validating Items...');
 
         // Load all item tests as a dictionary (itemName -> itemValidation)
         const itemsWithTests = await this.context.getAllItemTests();
@@ -415,8 +411,6 @@ class ValidationTaskTest extends ValidationTaskBase {
         if (itemNames.length === 0) {
             this.logWarning(`⚠️  No item validation files found`);
         } else {
-            this.logInfo(`ℹ Found ${itemNames.length} item(s) to validate\n`);
-
             for (let i = 0; i < itemNames.length; i++) {
                 const itemName = itemNames[i];
                 const itemTests = itemsWithTests[itemName];
