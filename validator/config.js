@@ -83,6 +83,12 @@ const config = {
         discoverTimeout: parseInteger(process.env.DISCOVER_TIMEOUT, 45000) // New configurable discover timeout
     },
 
+    // ==================== REPORTS ====================
+    reports: {
+        generateHtml: parseBoolean(process.env.GENERATE_HTML_REPORTS, true),
+        generatePdf: parseBoolean(process.env.GENERATE_PDF_REPORTS, false)
+    },
+
 };
 
 /**
@@ -124,10 +130,12 @@ config.isVerbose = function() {
 config.printSummary = function() {
     console.log('\n📋 Configuration Summary:');
     console.log(`   Default Stage: ${this.validation.defaultStage}`);
-    console.log(`   Skip Interactive Tests: ${this.validation.skipInteractiveTests}`);
+    console.log(`   Skip Interactive Tests: ${this.validation.skipInteractiveTestsDefault}`);
     console.log(`   Browser Debug Port: ${this.browser.debugPort}`);
+    console.log(`   Fabric Base URL: ${this.browser.fabricBaseUrl}`);
+    console.log(`   Generate HTML Reports: ${this.reports.generateHtml}`);
+    console.log(`   Generate PDF Reports: ${this.reports.generatePdf}`);
     console.log(`   Debug Mode: ${this.debug.enabled}`);
-    console.log(`   PDF Generation: ${this.reports.enablePdfGeneration}`);
 };
 
 module.exports = config;

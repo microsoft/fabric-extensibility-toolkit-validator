@@ -11,10 +11,11 @@ const PdfReportGenerator = require('./pdf_report_generator');
 const ValidationContext = require('../orchestrators/validation_context');
 
 class ReportGenerator {
-    constructor() {
+    constructor(config = null) {
         this.markdownReportGen = new MarkdownReportGenerator();
         this.pdfReportGen = new PdfReportGenerator();
         this.logger = require('../utils/logger');
+        this.config = config || require('../config'); // Use provided config or default public config
     }
 
 
@@ -31,15 +32,39 @@ class ReportGenerator {
             this.logger.debug('📄 Step 1: Markdown Report');
             generatedFiles.markdown = await this.generateMarkdown(context);
             
-            this.logger.debug('📑 Step 2: PDF Report');
-            const pdfResult = await this.generatePdf(context, generatedFiles.markdown);
-            generatedFiles.pdf = pdfResult.pdf;
-            generatedFiles.html = pdfResult.html;
+            // Check if we need to generate HTML/PDF
+            const needsPdf = this.config.reports.generatePdf;
+            const needsHtml = this.config.reports.generateHtml;
+            
+            if (needsPdf || needsHtml) {
+                this.logger.debug('📑 Step 2: HTML/PDF Reports');
+                const pdfResult = await this.generatePdf(context, generatedFiles.markdown);
+                
+                if (needsPdf) {
+                    generatedFiles.pdf = pdfResult.pdf;
+                    this.logger.debug('   ✅ PDF generated: ' + path.basename(pdfResult.pdf));
+                } else {
+                    this.logger.debug('   ⏭️ PDF generation skipped (disabled in config)');
+                }
+                
+                if (needsHtml) {
+                    generatedFiles.html = pdfResult.html;
+                    this.logger.debug('   ✅ HTML generated: ' + path.basename(pdfResult.html));
+                } else {
+                    this.logger.debug('   ⏭️ HTML not returned (disabled in config, but generated for PDF)');
+                }
+            } else {
+                this.logger.debug('   ⏭️ HTML/PDF generation skipped (both disabled in config)');
+            }
             
             this.logger.debug('✅ Complete report generation finished:');
             this.logger.debug('   📄 Markdown: ' + path.basename(generatedFiles.markdown));
-            this.logger.debug('   📑 PDF: ' + path.basename(generatedFiles.pdf));
-            this.logger.debug('   📋 HTML: ' + path.basename(generatedFiles.html));
+            if (generatedFiles.pdf) {
+                this.logger.debug('   📑 PDF: ' + path.basename(generatedFiles.pdf));
+            }
+            if (generatedFiles.html) {
+                this.logger.debug('   📋 HTML: ' + path.basename(generatedFiles.html));
+            }
             
             return generatedFiles;
             

@@ -41,11 +41,61 @@ class ValidationStoreFactory {
         this.stores = new Map(); // Cache for store instances
         this.defaultType = config.store.type;
         this.logger = require('../utils/logger');
+        
+        // Registry for dynamically registered store types
+        this.registeredTypes = new Map();
+        
+        // Register built-in types
+        this.registerStoreType('local', LocalValidationStore, {
+            name: 'Local Filesystem Handler',
+            description: 'Stores metadata as JSON files in Results directory',
+            features: ['Offline operation', 'Git-friendly', 'Direct file access', 'Fast operations'],
+            requirements: ['File system access'],
+            offline: true
+        });
+    }
+
+    /**
+     * Register a new store type dynamically
+     * @param {string} type - Store type name (e.g., 'ado', 'database')
+     * @param {Class} storeClass - Store class constructor
+     * @param {Object} options - Registration options
+     */
+    registerStoreType(type, storeClass, options = {}) {
+        if (!type || typeof type !== 'string') {
+            throw new Error('Store type must be a non-empty string');
+        }
+        
+        if (!storeClass || typeof storeClass !== 'function') {
+            throw new Error('Store class must be a constructor function');
+        }
+        
+        const registration = {
+            storeClass,
+            name: options.name || `${type} Store`,
+            description: options.description || `Store implementation for ${type}`,
+            features: options.features || [],
+            requirements: options.requirements || [],
+            offline: options.offline !== undefined ? options.offline : true
+        };
+        
+        this.registeredTypes.set(type.toLowerCase(), registration);
+        console.log(`📦 Registered store type: ${type}`);
+    }
+
+    /**
+     * Unregister a store type
+     * @param {string} type - Store type to remove
+     */
+    unregisterStoreType(type) {
+        if (this.registeredTypes.delete(type.toLowerCase())) {
+            console.log(`🗑️ Unregistered store type: ${type}`);
+        }
     }
 
     /**
      * Create validation store instance
-     * @param {string} type - Store type ('local')
+     * @param {string} type - Store type ('local', or any registered type)
      * @param {Object} storeConfig - Store-specific configuration
      * @returns {Promise<ValidationStoreInterface>} Initialized store instance
      */
@@ -58,26 +108,42 @@ class ValidationStoreFactory {
             return this.stores.get(cacheKey);
         }
         
-        // Create new store instance
-        let store = null;
-        
-        switch (storeType.toLowerCase()) {
-            case 'local':
-                store = await this.createLocalStore(storeConfig);
-                break;
-                                
-            default:
-                throw new Error(`Unsupported validation store type: ${storeType}. Only 'local' is supported.`);
+        // Get store registration
+        const registration = this.registeredTypes.get(storeType.toLowerCase());
+        if (!registration) {
+            const availableTypes = Array.from(this.registeredTypes.keys()).join(', ');
+            throw new Error(`Unsupported validation store type: ${storeType}. Available types: ${availableTypes}`);
         }
+        
+        // Create store instance using registered class
+        console.log(`🔧 Creating ${registration.name}...`);
+        const store = await this.createStoreInstance(registration.storeClass, storeConfig);
         
         // Initialize store
         await store.initialize();
         
-        // Cache store instance
+        // Cache the store instance
         this.stores.set(cacheKey, store);
         
-        this.logger.debug(`✅ Created and cached ${storeType} validation store`);
+        console.log(`✅ ${registration.name} created and cached`);
         return store;
+    }
+
+    /**
+     * Create store instance from class
+     * @private
+     * @param {Class} storeClass - Store constructor
+     * @param {Object} storeConfig - Configuration
+     * @returns {Promise<ValidationStoreInterface>} Store instance
+     */
+    async createStoreInstance(storeClass, storeConfig = {}) {
+        // Merge configuration from multiple sources
+        const mergedConfig = {
+            ...config.store,
+            ...storeConfig
+        };
+        
+        return new storeClass(mergedConfig);
     }
 
     /**
@@ -111,7 +177,7 @@ class ValidationStoreFactory {
      * @returns {string[]} Array of supported handler types
      */
     getAvailableTypes() {
-        return ['local'];
+        return Array.from(this.registeredTypes.keys());
     }
 
     /**
@@ -120,7 +186,7 @@ class ValidationStoreFactory {
      * @returns {boolean} True if supported
      */
     isSupported(type) {
-        return this.getAvailableTypes().includes(type.toLowerCase());
+        return this.registeredTypes.has(type.toLowerCase());
     }
 
     /**
@@ -155,17 +221,18 @@ class ValidationStoreFactory {
      * @returns {Object} Handler information
      */
     getHandlerInfo(type) {
-        const info = {
-            local: {
-                name: 'Local Filesystem Handler',
-                description: 'Stores metadata as JSON files in Results directory',
-                features: ['Offline operation', 'Git-friendly', 'Direct file access', 'Fast operations'],
-                requirements: ['File system access'],
-                offline: true
-            }
-        };
+        const registration = this.registeredTypes.get(type.toLowerCase());
+        if (!registration) {
+            return null;
+        }
         
-        return info[type.toLowerCase()] || null;
+        return {
+            name: registration.name,
+            description: registration.description,
+            features: registration.features,
+            requirements: registration.requirements,
+            offline: registration.offline
+        };
     }
 
     /**
