@@ -10,7 +10,7 @@ const path = require('path');
 class ValidationTaskPrintTestcases extends ValidationTaskBase {
     constructor(options = {}) {
         super('Print Test Cases', options);
-        this.testcaseDir = path.join(__dirname, '..', '_spec', 'testcases');
+        this.testcaseDir = path.join(__dirname, '..', '..', 'specifications', 'testcases');
     }
 
     /**
