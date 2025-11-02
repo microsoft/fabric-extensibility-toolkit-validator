@@ -54,6 +54,7 @@ const config = {
         defaultStage: process.env.DEFAULT_VALIDATION_STAGE || 'Preview',
         skipInteractiveTestsDefault: parseBoolean(process.env.SKIP_INTERACTIVE_TESTS_DEFAULT, false),
         skipPassedTestsDefault: parseBoolean(process.env.SKIP_PASSED_TESTS_DEFAULT, true),
+        fabricTenantId: process.env.FABRIC_TENANT || ''
     },
 
     // ==================== BROWSER AUTOMATION ====================

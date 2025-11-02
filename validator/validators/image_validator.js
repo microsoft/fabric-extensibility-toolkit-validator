@@ -221,7 +221,27 @@ class ImageValidator extends BaseValidator {
                 result.status = TestStatus.FAIL;
                 result.findings = [`Image "${imageReference}" not found in assetsV2.images`];
                 result.evidence = 'Image reference exists but asset data not found in manifest';
-                result.actionsRequired = ['Ensure image is properly registered in assetsV2.images array'];
+                
+                // Enhanced: Check if image exists in original assets (subfolders)
+                try {
+                    const referenceImage = await this.findReferenceImageInAssets(imageReference);
+                    if (referenceImage) {
+                        result.findings.push(`Found reference image: ${referenceImage.filename} in ${referenceImage.source}`);
+                        result.evidence += ` | Reference available: ${referenceImage.path}`;
+                        result.actionsRequired = [
+                            'Ensure image is properly registered in assetsV2.images array',
+                            `Consider using reference image from: ${referenceImage.source}/${referenceImage.filename}`
+                        ];
+                    } else {
+                        result.actionsRequired = [
+                            'Ensure image is properly registered in assetsV2.images array',
+                            'Check available reference images in specifications/originalAssets/'
+                        ];
+                    }
+                } catch (error) {
+                    result.actionsRequired = ['Ensure image is properly registered in assetsV2.images array'];
+                }
+                
                 return result;
             }
 
@@ -390,6 +410,126 @@ class ImageValidator extends BaseValidator {
         }
 
         return imageAsset;
+    }
+
+    /**
+     * Find reference image in original assets directories (including subfolders)
+     * @param {string} imageName - Image filename to search for
+     * @returns {Promise<Object|null>} - {path, directory, exists} or null
+     */
+    async findReferenceImageInAssets(imageName) {
+        const fs = require('fs').promises;
+        const path = require('path');
+        
+        try {
+            // Get all asset directories to search
+            const ValidationContext = require('../orchestrators/validation_context');
+            const assetDirectories = ValidationContext.getAllOriginalAssetsDirectories();
+            
+            // Search each directory for the image
+            for (const directory of assetDirectories) {
+                try {
+                    // Check if directory exists
+                    await fs.access(directory);
+                    
+                    // Get all files in directory
+                    const files = await fs.readdir(directory);
+                    
+                    // Look for exact match or case-insensitive match
+                    const exactMatch = files.find(file => file === imageName);
+                    if (exactMatch) {
+                        const fullPath = path.join(directory, exactMatch);
+                        return {
+                            path: fullPath,
+                            directory: directory,
+                            filename: exactMatch,
+                            exists: true,
+                            source: path.basename(directory) === 'originalAssets' ? 'base' : path.basename(directory)
+                        };
+                    }
+                    
+                    // Try case-insensitive match
+                    const caseInsensitiveMatch = files.find(file => 
+                        file.toLowerCase() === imageName.toLowerCase()
+                    );
+                    if (caseInsensitiveMatch) {
+                        const fullPath = path.join(directory, caseInsensitiveMatch);
+                        return {
+                            path: fullPath,
+                            directory: directory,
+                            filename: caseInsensitiveMatch,
+                            exists: true,
+                            source: path.basename(directory) === 'originalAssets' ? 'base' : path.basename(directory),
+                            note: 'Case-insensitive match'
+                        };
+                    }
+                    
+                } catch (dirError) {
+                    // Directory doesn't exist or can't be accessed, continue to next
+                    continue;
+                }
+            }
+            
+            return null; // Image not found in any directory
+            
+        } catch (error) {
+            console.error(`Error searching for reference image ${imageName}:`, error.message);
+            return null;
+        }
+    }
+
+    /**
+     * Get available reference images from all asset directories
+     * @returns {Promise<Object>} Object with base and subfolder image listings
+     */
+    async getAvailableReferenceImages() {
+        const fs = require('fs').promises;
+        const path = require('path');
+        
+        try {
+            const ValidationContext = require('../orchestrators/validation_context');
+            const assetsPaths = ValidationContext.getOriginalAssetsPaths();
+            const result = {
+                base: [],
+                subfolders: {}
+            };
+            
+            // Get images from base directory
+            try {
+                await fs.access(assetsPaths.base);
+                const baseFiles = await fs.readdir(assetsPaths.base);
+                result.base = baseFiles.filter(file => {
+                    const ext = path.extname(file).toLowerCase();
+                    return ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp'].includes(ext);
+                });
+            } catch (error) {
+                // Base directory doesn't exist or no access
+            }
+            
+            // Get images from subfolders
+            for (const subfolderPath of assetsPaths.subfolders) {
+                try {
+                    await fs.access(subfolderPath);
+                    const subfolderFiles = await fs.readdir(subfolderPath);
+                    const imageFiles = subfolderFiles.filter(file => {
+                        const ext = path.extname(file).toLowerCase();
+                        return ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp'].includes(ext);
+                    });
+                    
+                    const folderName = path.basename(subfolderPath);
+                    result.subfolders[folderName] = imageFiles;
+                    
+                } catch (error) {
+                    // Subfolder doesn't exist or no access
+                }
+            }
+            
+            return result;
+            
+        } catch (error) {
+            console.error('Error getting available reference images:', error.message);
+            return { base: [], subfolders: {} };
+        }
     }
 
     /**

@@ -72,6 +72,12 @@ class ManifestDownloader {
             // Save manifest to file
             await this._saveManifest(workloadName, manifest, outputDir);
             
+            // Add extension information to metadata if output directory is provided
+            if (outputDir) {
+                const metadataPath = path.join(outputDir, `${workloadName}_Metadata.json`);
+                await this.addExtensionInformationToMetadata(workloadName, metadataPath);
+            }
+            
             logger.browserInfo(`✅ Manifest downloaded successfully for ${workloadName}`);
             return manifest;
 
@@ -414,15 +420,116 @@ class ManifestDownloader {
      * @private
      */
     async _saveDebugData() {
+        // Only save debug file if debug mode is enabled
+        if (!config.debug.enabled) {
+            logger.browserDebug('🐛 Debug mode disabled - skipping debug file creation');
+            return;
+        }
+        
         try {
-            const tempDir = path.join(ValidationContext._getProjectDirectory(), 'temp');
+            const tempDir = path.join(ValidationContext._getProjectDirectory(), 'Results', '_temp');
             await fs.mkdir(tempDir, { recursive: true });
             
             const debugPath = path.join(tempDir, 'discover_debug.json');
             await fs.writeFile(debugPath, JSON.stringify(this.capturedData.discover, null, 2));
-            logger.browserDebug(`🐛 Debug: Saved discover data to temp/discover_debug.json`);
+            logger.browserDebug(`🐛 Debug: Saved discover data to Results/_temp/discover_debug.json`);
         } catch (error) {
             logger.browserWarn('⚠️ Failed to save debug data:', error.message);
+        }
+    }
+
+    /**
+     * Extract extension information for a specific workload from discover data
+     * @param {string} workloadName - Workload name to find
+     * @returns {Object|null} Extension information
+     */
+    getExtensionInformation(workloadName) {
+        if (!this.capturedData.discover) {
+            logger.browserWarn('⚠️ No discover data available for extension information extraction');
+            return null;
+        }
+
+        let extensionInstances = [];
+        
+        // Handle different discover data structures
+        if (Array.isArray(this.capturedData.discover)) {
+            extensionInstances = this.capturedData.discover;
+        } else if (this.capturedData.discover.extensionInstances && Array.isArray(this.capturedData.discover.extensionInstances)) {
+            extensionInstances = this.capturedData.discover.extensionInstances;
+        }
+
+        // Find matching extension by extensionName
+        const matchingExtension = extensionInstances.find(ext => 
+            ext.extensionName === workloadName || 
+            ext.extensionName === `${workloadName}.Product`
+        );
+
+        if (matchingExtension) {
+            logger.browserInfo(`✅ Found extension information for ${workloadName}`);
+            return {
+                extensionName: matchingExtension.extensionName,
+                publisherTenantId: matchingExtension.publisherTenantId,
+                objectId: matchingExtension.objectId,
+                audience: matchingExtension.audience,
+                stage: matchingExtension.stage,
+                version: matchingExtension.version,
+                enablement: matchingExtension.enablement,
+                isDevInstance: matchingExtension.isDevInstance,
+                webAppURL: matchingExtension.settings?.webAppURL,
+                hostingType: matchingExtension.settings?.hostingType,
+                aadAppConfigs: matchingExtension.settings?.aadAppConfigs,
+                aadFEAppConfigs: matchingExtension.settings?.aadFEAppConfigs,
+                capacityObjectIds: matchingExtension.capacityObjectIds,
+                folderObjectIds: matchingExtension.folderObjectIds,
+                availableForEntireTenant: matchingExtension.availableForEntireTenant,
+                tenantActivationState: matchingExtension.tenantActivationState,
+                isSystemManaged: matchingExtension.isSystemManaged
+            };
+        } else {
+            logger.browserWarn(`⚠️ No extension information found for workload: ${workloadName}`);
+            return null;
+        }
+    }
+
+    /**
+     * Add extension information to metadata file
+     * @param {string} workloadName - Workload name
+     * @param {string} metadataFilePath - Path to metadata file
+     */
+    async addExtensionInformationToMetadata(workloadName, metadataFilePath) {
+        try {
+            // Get extension information
+            const extensionInfo = this.getExtensionInformation(workloadName);
+            
+            if (!extensionInfo) {
+                logger.browserWarn(`⚠️ Cannot add extension information - not found for ${workloadName}`);
+                return;
+            }
+
+            // Read existing metadata file
+            let metadata = {};
+            try {
+                const metadataContent = await fs.readFile(metadataFilePath, 'utf8');
+                metadata = JSON.parse(metadataContent);
+                logger.browserInfo(`📖 Read existing metadata from ${metadataFilePath}`);
+            } catch (readError) {
+                logger.browserWarn(`⚠️ Could not read existing metadata (${readError.message}) - creating new metadata structure`);
+            }
+
+            // Add extension information to metadata
+            metadata.extensionInformation = extensionInfo;
+
+            // Save updated metadata
+            await fs.writeFile(metadataFilePath, JSON.stringify(metadata, null, 2));
+            logger.browserInfo(`✅ Added extension information to metadata: ${metadataFilePath}`);
+            logger.browserInfo(`   Extension: ${extensionInfo.extensionName}`);
+            logger.browserInfo(`   ObjectId: ${extensionInfo.objectId}`);
+            logger.browserInfo(`   Stage: ${extensionInfo.stage}`);
+            logger.browserInfo(`   Version: ${extensionInfo.version}`);
+
+        } catch (error) {
+            logger.browserError(`❌ Failed to add extension information to metadata: ${error.message}`);
+            throw error;
         }
     }
 

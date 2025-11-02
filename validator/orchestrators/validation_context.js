@@ -627,7 +627,23 @@ class ValidationContext {
     // ==================== ITEM TEST METHODS ====================
 
     static getOriginalAssetsPaths(){
-        return path.join(ValidationContext._getSpecificationDirectory(), "originalAssets")
+        const baseAssetsDir = path.join(ValidationContext._getSpecificationDirectory(), "originalAssets");
+        return {
+            base: baseAssetsDir,
+            subfolders: [
+                path.join(baseAssetsDir, "fabric-workload-development-sample"),
+                path.join(baseAssetsDir, "fabric-extensibility-toolkit")
+            ]
+        };
+    }
+
+    /**
+     * Get all original assets directories (base + subfolders)
+     * @returns {string[]} Array of directory paths to search for original assets
+     */
+    static getAllOriginalAssetsDirectories() {
+        const assetsPaths = ValidationContext.getOriginalAssetsPaths();
+        return [assetsPaths.base, ...assetsPaths.subfolders];
     }
 
     // ==================== Assets METHODS ====================
