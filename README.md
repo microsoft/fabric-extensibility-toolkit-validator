@@ -6,8 +6,6 @@ A comprehensive validation tool for Microsoft Fabric workloads that helps publis
 
 This is the **public validation tool** for external partners and customers developing Fabric workloads.
 
-> **Microsoft Internal Teams**: Please use `validator-internal/` instead which includes ADO integration and enhanced internal features.
-
 ## Overview
 
 This repository contains a validation toolkit that workload creators can use to self-validate their Microsoft Fabric workloads. It's designed to help identify potential issues early in the development process, making the official validation process more likely to succeed.
