@@ -27,6 +27,13 @@ class PdfReportGenerator {
             this.logger.debug(`📑 Generating consolidated PDF report...`);
             this.logger.debug(`   Source: ${path.basename(markdownPath)}`);
             
+            // Check file size and warn if too large
+            const stats = await fs.stat(markdownPath);
+            const fileSizeMB = stats.size / (1024 * 1024);
+            if (fileSizeMB > 10) {
+                this.logger.debug(`   ⚠️ Large report detected (${fileSizeMB.toFixed(1)} MB) - PDF generation may take longer`);
+            }
+            
             // Step 1: Convert Markdown to HTML
             const htmlPath = await this.convertMarkdownToHtml(markdownPath);
             this.logger.debug(`   ✅ HTML generated`);
@@ -262,29 +269,63 @@ ${this.markdownToHtml(markdown)}
             
             this.logger.debug('   🎭 Launching headless browser...');
             
+            // Enhanced browser launch options for better performance and reliability
             browser = await puppeteer.launch({
                 headless: 'new',
-                args: ['--no-sandbox', '--disable-setuid-sandbox']
+                args: [
+                    '--no-sandbox', 
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage', // Overcome limited resource problems
+                    '--disable-extensions',
+                    '--disable-gpu',
+                    '--disable-web-security',
+                    '--disable-features=VizDisplayCompositor',
+                    '--memory-pressure-off' // Prevent memory-related slowdowns
+                ]
             });
             
             const page = await browser.newPage();
             
-            // Set longer timeouts for PDF generation with large reports
-            page.setDefaultTimeout(120000); // 2 minutes for all operations
-            page.setDefaultNavigationTimeout(120000); // 2 minutes for navigation
+            // Optimize page performance for PDF generation
+            await page.setViewport({ width: 1200, height: 800 });
             
-            // Load HTML file
-            const htmlContent = await fs.readFile(htmlPath, 'utf8');
-            await page.setContent(htmlContent, {
-                waitUntil: 'networkidle0',
-                timeout: 120000 // 2 minutes timeout for large reports
+            // Disable images and unnecessary resources to speed up loading
+            await page.setRequestInterception(true);
+            page.on('request', (req) => {
+                // Block unnecessary resources that slow down PDF generation
+                if (req.resourceType() === 'image' || 
+                    req.resourceType() === 'stylesheet' ||
+                    req.resourceType() === 'font') {
+                    req.abort();
+                } else {
+                    req.continue();
+                }
             });
+            
+            // Increased timeouts for large reports (5 minutes total)
+            const EXTENDED_TIMEOUT = 300000; // 5 minutes
+            page.setDefaultTimeout(EXTENDED_TIMEOUT);
+            page.setDefaultNavigationTimeout(EXTENDED_TIMEOUT);
+            
+            // Load HTML file with optimized wait strategy
+            this.logger.debug('   📄 Loading HTML content for PDF conversion...');
+            const htmlContent = await fs.readFile(htmlPath, 'utf8');
+            
+            // Use domcontentloaded instead of networkidle0 for faster processing
+            // since we're blocking most external resources anyway
+            await page.setContent(htmlContent, {
+                waitUntil: 'domcontentloaded', // Much faster than networkidle0
+                timeout: EXTENDED_TIMEOUT
+            });
+            
             // Generate PDF path - replace .html with .pdf
             // Input: {workload}-{stage}-Validation_Report.html
             // Output: {workload}-{stage}-Validation_Report.pdf
             const pdfPath = htmlPath.replace('.html', '.pdf');
             
-            // Generate PDF with professional settings
+            this.logger.debug('   📊 Generating PDF with optimized settings...');
+            
+            // Generate PDF with professional settings and optimizations
             await page.pdf({
                 path: pdfPath,
                 format: 'A4',
@@ -295,25 +336,42 @@ ${this.markdownToHtml(markdown)}
                     left: '15mm'
                 },
                 printBackground: true,
-                preferCSSPageSize: true
+                preferCSSPageSize: true,
+                timeout: EXTENDED_TIMEOUT // Apply extended timeout to PDF generation
             });
+            
+            this.logger.debug(`   ✅ PDF generated successfully: ${pdfPath}`);
             
             return pdfPath;
             
         } catch (error) {
-            // Enhanced error handling with timeout detection
+            // Enhanced error handling with specific timeout and performance guidance
             if (error.message.includes('timeout') || error.message.includes('Navigation timeout')) {
-                console.error(`   ❌ Puppeteer PDF generation failed: Timeout (content too large or slow)`);
-                console.error(`   💡 Tip: Try generating smaller reports or check network connectivity`);
+                console.error(`   ❌ PDF generation timeout after 5 minutes`);
+                console.error(`   💡 Performance Tips:`);
+                console.error(`      • Report size may be too large (try reducing content)`);
+                console.error(`      • Check system memory and CPU usage`);
+                console.error(`      • Consider splitting large reports into sections`);
+                console.error(`      • Verify no other intensive processes are running`);
+            } else if (error.message.includes('Protocol error')) {
+                console.error(`   ❌ Browser protocol error during PDF generation`);
+                console.error(`   💡 Recovery Tips:`);
+                console.error(`      • Restart the validation process`);
+                console.error(`      • Check available system memory`);
+                console.error(`      • Close other applications using Chrome/Edge`);
             } else {
-                console.error(`   ❌ Puppeteer PDF generation failed: ${error.message}`);
-                console.error(`   💡 Tip: Ensure Puppeteer is installed: npm install puppeteer`);
+                console.error(`   ❌ PDF generation failed: ${error.message}`);
+                console.error(`   💡 General Tips:`);
+                console.error(`      • Ensure Puppeteer is installed: npm install puppeteer`);
+                console.error(`      • Check file permissions in output directory`);
+                console.error(`      • Verify HTML content is valid`);
             }
             throw new Error(`Failed to generate PDF using Puppeteer: ${error.message}`);
         } finally {
-            // Ensure browser is properly closed
+            // Ensure browser is properly closed to free resources
             if (browser) {
                 try {
+                    this.logger.debug('   🔚 Closing browser...');
                     await browser.close();
                 } catch (closeError) {
                     this.logger.debug(`Warning: Failed to close browser: ${closeError.message}`);

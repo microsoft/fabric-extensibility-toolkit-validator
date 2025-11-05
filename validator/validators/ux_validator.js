@@ -376,22 +376,18 @@ class UXValidator extends InteractiveBaseValidator {
             // Extract UX validation data from config and test case
             const uxData = this._extractUXData(config, testCase, context);
             
-            // If no URL found, check cache or prompt user
+            // If no URL found, check cache or allow manual validation
             if (!uxData.url) {
                 if (this.cachedTargetURL) {
                     uxData.url = this.cachedTargetURL;
                 } else {
-                    uxData.url = await this._promptForTargetURL(testCase.name);
+                    // No URL available - skip CSS/XPath validation and go directly to manual validation
+                    const chalk = require('chalk');
+                    console.log(chalk.yellow(`   ⚠️  No target URL configured - skipping automated CSS/XPath validation`));
+                    console.log(chalk.dim(`   � Falling back to manual validation for: ${testCase.name}`));
                     
-                    if (!uxData.url) {
-                        return {
-                            status: TestStatus.PENDING,
-                            findings: ['No target URL specified for UX validation'],
-                            actionsRequired: ['Add targetURL to test configuration or provide URL when prompted'],
-                            extractedValue: '',
-                            evidence: {}
-                        };
-                    }
+                    // Fall back to manual validation since automated validation requires a URL
+                    return await this.promptValidation(context, config);
                 }
             }
 
