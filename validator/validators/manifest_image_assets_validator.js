@@ -164,6 +164,7 @@ const fs = require('fs');
 const path = require('path');
 const ValidationContext = require('../orchestrators/validation_context');
 const TestStatus = require('./test_status');
+const logger = require('../utils/logger');
 
 /**
  * ManifestImageAssetsValidator - Validates all images in manifest assetsV2.images array
@@ -236,28 +237,28 @@ class ManifestImageAssetsValidator extends BaseValidator {
             return; // Already loaded
         }
 
-        console.log(`[${this.validatorName}] Loading template images for comparison...`);
+        logger.info(`[${this.validatorName}] Loading template images for comparison...`);
 
         try {
             const templateAssetsDir = ValidationContext.getOriginalAssetsPaths();
 
             // Check if directory exists
             if (!fs.existsSync(templateAssetsDir)) {
-                console.warn(`[${this.validatorName}] ⚠️  Template assets directory not found: ${templateAssetsDir}`);
+                logger.warn(`[${this.validatorName}] ⚠️  Template assets directory not found: ${templateAssetsDir}`);
                 this.templateImagesLoaded = true;
                 return;
             }
 
             // Read all files in the directory
             const files = fs.readdirSync(templateAssetsDir);
-            const imageFiles = files.filter(f => 
+            const imageFiles = allFiles.filter(f => 
                 f.toLowerCase().endsWith('.png') || 
                 f.toLowerCase().endsWith('.jpg') || 
-                f.toLowerCase().endsWith('.jpeg') ||
+                f.toLowerCase().endsWith('.jpeg') || 
                 f.toLowerCase().endsWith('.svg')
             );
 
-            console.log(`[${this.validatorName}] Found ${imageFiles.length} template images to hash`);
+            logger.info(`[${this.validatorName}] Found ${imageFiles.length} template images to hash`);
 
             // Load each image and compute hash
             for (const filename of imageFiles) {
@@ -268,11 +269,11 @@ class ManifestImageAssetsValidator extends BaseValidator {
                 this.templateImageHashes.set(hash, filename);
             }
 
-            console.log(`[${this.validatorName}] ✅ Loaded ${this.templateImageHashes.size} template image hashes`);
+            logger.info(`[${this.validatorName}] ✅ Loaded ${this.templateImageHashes.size} template image hashes`);
             this.templateImagesLoaded = true;
 
         } catch (error) {
-            console.error(`[${this.validatorName}] ❌ Error loading template images: ${error.message}`);
+            logger.error(`[${this.validatorName}] ❌ Error loading template images: ${error.message}`);
             // Don't fail validation if template loading fails, just log the error
             this.templateImagesLoaded = true;
         }
@@ -384,7 +385,7 @@ class ManifestImageAssetsValidator extends BaseValidator {
             }
 
             result.extractedValue = `${images.length} images found in manifest`;
-            console.log(`[${this.validatorName}] Validating ${images.length} images in assetsV2.images...`);
+            logger.info(`[${this.validatorName}] Validating ${images.length} images in assetsV2.images...`);
 
             // Validate all images
             const validationResults = this._validateAllImages(images);

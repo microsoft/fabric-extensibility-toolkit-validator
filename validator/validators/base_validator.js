@@ -39,6 +39,7 @@
  */
 
 const TestStatus = require("./test_status");
+const logger = require("../utils/logger");
 
 /**
  * ValidatorContext
@@ -69,7 +70,9 @@ class ValidatorContext {
         this.context = context;
         this.testCase = testCase;
         this.config = config;
+        this.options = {}; // Initialize options (will be set later)
     }
+
 
     /**
      * Get manifest data
@@ -104,36 +107,13 @@ class ValidatorContext {
     }
 
     /**
-     * Get manifest object synchronously (cached)
-     * @returns {Object|null} - Manifest object or null
-     */
-    get manifest() {
-        return this.context.context._manifest || null;
-    }
-
-    /**
-     * Get workload ID
-     * @returns {string|null} - Workload ID
-     */
-    get workloadId() {
-        return this.context.context._workloadName || null;
-    }
-
-    /**
      * Get item name (for item-specific validations)
-     * @returns {string|null} - Item name from config
+     * @returns {string|null} - Item name from options
      */
     get itemName() {
-        return this.config?.name || this.config?.itemName || null;
+        return this.options?.itemName || this.options?.name || null;
     }
 
-    /**
-     * Get item ID (for item-specific validations)
-     * @returns {string|null} - Item ID from config
-     */
-    get itemId() {
-        return this.config?.itemId || null;
-    }
 }
 
 /**
@@ -169,7 +149,6 @@ class BaseValidator {
         this.isInteractive = false; // Set to true for interactive validators
         this.config = config;
         this.validatorName = this.constructor.name;
-        this.manifest = config.manifest; // Legacy - prefer getManifest() from context
     }
 
     /**
@@ -674,8 +653,14 @@ class BaseValidator {
             return input;
         }
 
+        // Handle null/undefined context
+        if (!context) {
+            logger.warn(`⚠️  Warning: replacePlaceholders called with null context for input: ${input}`);
+            return input; // Return unchanged if no context
+        }
+
         // Get manifest from context
-        const manifest = context.manifest;
+        const manifest = context.getManifest();
         const replacements = {};
 
         // Extract workload Name
@@ -686,11 +671,6 @@ class BaseValidator {
         // Extract item name (if validating an item)
         if (context.itemName) {
             replacements.itemName = context.itemName;
-        }
-
-        // Extract item ID (if validating an item)
-        if (context.itemId) {
-            replacements.itemId = context.itemId;
         }
 
                 // Extract workload name from manifest (with locale resolution)
@@ -734,7 +714,7 @@ class BaseValidator {
             // Log warning if placeholder couldn't be resolved
             const unresolvedMatch = result.match(/{{([^}]+)}}/);
             if (unresolvedMatch) {
-                console.log(`   ⚠️  Warning: Could not resolve placeholder {{${unresolvedMatch[1]}}} in ${this.validatorName}`);
+                logger.warn(`⚠️  Warning: Could not resolve placeholder {{${unresolvedMatch[1]}}} in ${this.validatorName}`);
             }
 
             return result;

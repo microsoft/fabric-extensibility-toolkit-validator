@@ -117,6 +117,7 @@
 
 const ImageValidator = require('./image_validator');
 const TestStatus = require('./test_status');
+const logger = require('../utils/logger');
 
 /**
  * ImagesValidator
@@ -266,7 +267,7 @@ class ImagesValidator extends ImageValidator {
             }
 
             result.extractedValue = `${imageReferences.length} images found at ${fieldPath}`;
-            console.log(`[${this.validatorName}] Found ${imageReferences.length} images to validate at path: ${fieldPath}`);
+            logger.info(`[${this.validatorName}] Found ${imageReferences.length} images to validate at path: ${fieldPath}`);
 
             // Track validation results for all images
             const validationResults = {
@@ -419,7 +420,7 @@ class ImagesValidator extends ImageValidator {
             return imageReferences;
 
         } catch (error) {
-            console.error(`[${this.validatorName}] Error extracting images from path: ${error.message}`);
+            logger.info(`[${this.validatorName}] Path not found in manifest: ${error.message}`);
             return [];
         }
     }

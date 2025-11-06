@@ -181,6 +181,7 @@ const path = require('path');
 const fs = require('fs');
 const BaseValidator = require('./base_validator');
 const TestStatus = require('./test_status');
+const logger = require('../utils/logger');
 
 /**
  * ManifestValidator - Validates Microsoft Fabric workload manifest fields
@@ -230,14 +231,12 @@ class ManifestValidator extends BaseValidator {
      * @returns {Promise<void>}
      */
     async initialize(context) {
-        // Load manifest from ValidationContext
+        // Manifest will be accessed via getter from ValidationContext
         const manifest = await context.getManifest();
         if (manifest) {
-            this.manifest = manifest;
-            const logger = require('../utils/logger');
             logger.debug(`✅ ManifestValidator initialized with manifest`);
         } else {
-            console.log(`⚠️  Warning: No manifest provided to ManifestValidator.initialize()`);
+            logger.warn(`⚠️  Warning: No manifest provided to ManifestValidator.initialize()`);
         }
     }
 
@@ -330,7 +329,7 @@ class ManifestValidator extends BaseValidator {
         };
 
         // Validate the manifest field
-        return await this.validateManifestField(extendedConfig, fieldPath, manifest);
+        return await this.validateManifestField(extendedConfig, fieldPath, manifest, context);
     }
 
     /**
@@ -375,7 +374,7 @@ class ManifestValidator extends BaseValidator {
      * @param {Object} manifest - Manifest object to validate
      * @returns {Promise<Object>} Validation result with status, finding, extractedValue, actionsRequired
      */
-    async validateManifestField(config, fieldPath, manifest) {
+    async validateManifestField(config, fieldPath, manifest, context) {
         const result = {
             status: TestStatus.PASS,
             findings: [],
@@ -922,6 +921,17 @@ class ManifestValidator extends BaseValidator {
         };
 
         try {
+            // Debug logging
+            logger.debug(`🔍 Evaluating expression: ${expression}`);
+            
+            // Check if expression still contains unresolved placeholders
+            if (expression.includes('{{') && expression.includes('}}')) {
+                logger.warn(`⚠️  Warning: Expression contains unresolved placeholders: ${expression}`);
+                result.exists = false;
+                result.value = null;
+                return result;
+            }
+
             // Create a safe evaluation context
             // Use Function constructor (safer than eval) with manifest as parameter
             const evaluator = new Function('manifest', `
@@ -929,6 +939,7 @@ class ManifestValidator extends BaseValidator {
                 try {
                     return manifest.${expression};
                 } catch (e) {
+                    logger.debug('Expression evaluation error:', e.message);
                     return undefined;
                 }
             `);
@@ -1205,7 +1216,7 @@ class ManifestValidator extends BaseValidator {
             return translatedValue || null;
 
         } catch (error) {
-            console.log(`⚠️  Warning: Error looking up translation for '${translationKey}': ${error.message}`);
+            logger.warn(`⚠️  Warning: Error looking up translation for '${translationKey}': ${error.message}`);
             return null;
         }
     }
