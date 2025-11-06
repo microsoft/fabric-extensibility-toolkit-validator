@@ -53,6 +53,7 @@ const ValidationEngine = require('./validation_engine');
 const { ImageValidator, ImagesValidator, ManifestImageAssetsValidator, ManifestValidator, LinkValidator, ManualValidator, AttestationValidator, UXValidator, TestStatus } = require('../validators');
 const { ReportGenerator } = require('../report');
 const ValidationStatus = require('./validation_status');
+const logger = require('../utils/logger');
 
 class ValidationTaskBase {
     /**
@@ -63,7 +64,6 @@ class ValidationTaskBase {
         this.context = null; // ValidationContext - will be set during validateOptions
         this.options = options;
         this.taskName = taskName;
-        this.logger = require('../utils/logger');
 
         // Initialize components
         this.validationStoreFactory = new ValidationStoreFactory();
@@ -153,9 +153,8 @@ class ValidationTaskBase {
 
         } catch (error) {
             console.error(chalk.red.bold(`\n❌ ${this.getTaskName()} failed:`), error.message);
-            if (process.env.DEBUG) {
-                console.error(error.stack);
-            }
+            logger.error(`❌ ${this.getTaskName()} failed: ${error.message}`);
+            logger.error(error.stack);
             throw error;
         }
     }
@@ -257,7 +256,7 @@ class ValidationTaskBase {
                 );
                 this.logSuccess(`Linked to predecessor validation: #${trimmedPredecessorId}`);
             } catch (relationError) {
-                console.warn(`⚠️ Failed to create validation relation: ${relationError.message}`);
+                logger.warn(`⚠️ Failed to create validation relation: ${relationError.message}`);
                 this.logSuccess(`Stored predecessor reference: #${trimmedPredecessorId}`);
             }
             
@@ -362,7 +361,7 @@ class ValidationTaskBase {
     logStep(step, message, additional='', newline=false) {
         const output = `\n${additional}${step} ${message}${newline ? '\n' : ''}`;
         console.log(chalk.cyan(output));
-        this.logger.debug(`${additional}${step} ${message}`);
+        logger.debug(`${additional}${step} ${message}`);
     }
 
     /**
@@ -378,7 +377,7 @@ class ValidationTaskBase {
         }
         const output = `${additional}   ✅ ${message}${newline ? '\n' : ''}`;
         console.log(chalk.green(output));
-        this.logger.debug(`${additional}   ✅ ${message}`);
+        logger.debug(`${additional}   ✅ ${message}`);
     }
 
     /**
@@ -394,7 +393,7 @@ class ValidationTaskBase {
         }
         const output = `${additional}   ⚠️  ${message}${newline ? '\n' : ''}`;
         console.log(chalk.yellow(output));
-        this.logger.debug(`${additional}   ⚠️  ${message}`);
+        logger.debug(`${additional}   ⚠️  ${message}`);
     }
 
     /**
@@ -407,7 +406,7 @@ class ValidationTaskBase {
     logError(message, error, additional='', newline=false) {
         const output = `${additional}   ❌ ${message}${newline ? '\n' : ''}`;
         console.log(chalk.red(output));
-        this.logger.debug(`${additional}   ❌ ${message}`);
+        logger.debug(`${additional}   ❌ ${message}`);
         if (error && process.env.DEBUG) {
             console.error(error.stack);
         }
@@ -426,53 +425,8 @@ class ValidationTaskBase {
         }
         const output = `${additional}   ${message}${newline ? '\n' : ''}`;
         console.log(chalk.white(output));
-        this.logger.debug(`${additional}   ${message}`);
+        logger.debug(`${additional}   ${message}`);
     }
-
-    async createReports(){
-        const Spinner = require('../utils/spinner');
-        const path = require('path');
-        
-        // Start spinner for report generation
-        const spinner = new Spinner('📄 Generating reports...');
-        spinner.start();
-        
-        try {
-            // Step 1: Generate Markdown report
-            spinner.updateMessage('📄 Generating Markdown report...');
-            const markdownPath = await this.reportGenerator.generateMarkdown(this.context);
-            this.logger.debug(`✅ Markdown report generated: ${markdownPath}`);
-            
-            // Step 2: Generate PDF report
-            spinner.updateMessage('📑 Generating PDF report...');
-            const pdfResult = await this.reportGenerator.generatePdf(this.context, markdownPath);
-            this.logger.debug(`✅ PDF report generated: ${pdfResult.pdf}`);
-            this.logger.debug(`✅ HTML report generated: ${pdfResult.html}`);
-            
-            spinner.succeed('Reports generated successfully!');
-            
-            // Display links to all generated reports
-            console.log('\n📊 Generated Reports:');
-            console.log(`   📄 Markdown: file:///${path.resolve(markdownPath).replace(/\\/g, '/')}`);
-            console.log(`   📋 HTML: file:///${path.resolve(pdfResult.html).replace(/\\/g, '/')}`);
-            console.log(`   📑 PDF: file:///${path.resolve(pdfResult.pdf).replace(/\\/g, '/')}`);
-            console.log('');
-            
-            // Log summary for debugging
-            this.logger.debug('✅ Report generation complete');
-            this.logger.debug('📊 Generated Reports:');
-            this.logger.debug(`   📄 Markdown: ${markdownPath}`);
-            this.logger.debug(`   📑 PDF: ${pdfResult.pdf}`);
-            this.logger.debug(`   📋 HTML: ${pdfResult.html}`);
-            
-            // Return the result for use by calling tasks
-            return pdfResult;
-        } catch (error) {
-            spinner.fail('Report generation failed');
-            throw error;
-        }
-    }
-
 
     async generateReports() {
         const Spinner = require('../utils/spinner');

@@ -88,6 +88,7 @@ const https = require('https');
 const http = require('http');
 const { URL } = require('url');
 const TestStatus = require('./test_status');
+const logger = require('../utils/logger');
 
 /**
  * ImageValidator
@@ -349,7 +350,7 @@ class ImageValidator extends BaseValidator {
             
             if (!imageAsset) {
                 result.issue = 'Image not found in assetsV2.images';
-                console.log(`   ❌ ${imageRef.type} (${imageRef.field}): Not found in assets`);
+                logger.debug(`   ❌ ${imageRef.type} (${imageRef.field}): Not found in assets`);
                 return result;
             }
 
@@ -358,7 +359,7 @@ class ImageValidator extends BaseValidator {
             
             if (!dimensions) {
                 result.issue = 'Unable to determine image dimensions';
-                console.log(`   ❌ ${imageRef.type} (${imageRef.field}): Dimensions unknown`);
+                logger.debug(`   ❌ ${imageRef.type} (${imageRef.field}): Dimensions unknown`);
                 return result;
             }
 
@@ -371,17 +372,17 @@ class ImageValidator extends BaseValidator {
 
             if (isApproved) {
                 result.compliant = true;
-                console.log(`   ✅ ${imageRef.type} (${imageRef.field}): ${dimensions.width}x${dimensions.height}px - COMPLIANT`);
+                logger.debug(`   ✅ ${imageRef.type} (${imageRef.field}): ${dimensions.width}x${dimensions.height}px - COMPLIANT`);
             } else {
                 result.issue = `Invalid dimensions: ${dimensions.width}x${dimensions.height}px (approved: ${approvedDimensions.join(', ')}px square)`;
-                console.log(`   ❌ ${imageRef.type} (${imageRef.field}): ${dimensions.width}x${dimensions.height}px - NON-COMPLIANT`);
+                logger.debug(`   ❌ ${imageRef.type} (${imageRef.field}): ${dimensions.width}x${dimensions.height}px - NON-COMPLIANT`);
             }
 
             return result;
 
         } catch (error) {
             result.issue = `Validation error: ${error.message}`;
-            console.log(`   ❌ ${imageRef.type} (${imageRef.field}): Error - ${error.message}`);
+            logger.debug(`   ❌ ${imageRef.type} (${imageRef.field}): Error - ${error.message}`);
             return result;
         }
     }
@@ -473,7 +474,7 @@ class ImageValidator extends BaseValidator {
             return null; // Image not found in any directory
             
         } catch (error) {
-            console.error(`Error searching for reference image ${imageName}:`, error.message);
+            logger.error(`Error searching for reference image ${imageName}:`, error.message);
             return null;
         }
     }
@@ -527,7 +528,7 @@ class ImageValidator extends BaseValidator {
             return result;
             
         } catch (error) {
-            console.error('Error getting available reference images:', error.message);
+            logger.error('Error getting available reference images:', error.message);
             return { base: [], subfolders: {} };
         }
     }

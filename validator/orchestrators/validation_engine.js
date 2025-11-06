@@ -35,16 +35,13 @@
  * // Run validation
  * const context = new ValidationContext('1817519', 'Publisher.Workload', 'Preview');
  * await engine.runValidation(context);
- * 
- * // Get statistics
- * const stats = engine.getTestStatistics(context);
- * console.log(`Pass rate: ${stats.passRate}%`);
  */
 
 const fs = require('fs').promises;
 const path = require('path');
 const ValidationContext = require('./validation_context');
 const { TestStatus } = require('../validators');
+const logger = require('../utils/logger');
 
 class ValidationEngine {
     /**
@@ -52,7 +49,6 @@ class ValidationEngine {
      */
     constructor() {
         this.validators = new Map();
-        this.logger = require('../utils/logger');
     }
 
     /**
@@ -72,7 +68,9 @@ class ValidationEngine {
         }
         
         this.validators.set(method, validator);
-        this.logger.debug(`✅ Registered ${validator.validatorName} for method: ${method}`);
+                logger.debug(`Registering validator for method: ${method}`);
+        this.validators.set(method, validator);
+        logger.debug(`Validator registered. Total validators: ${this.validators.size}`);
     }
 
     /**
@@ -148,8 +146,8 @@ class ValidationEngine {
     async runValidation(context, tests, options) {
         const { type = 'workload', name = 'Unknown', skipPassedTests = true } = options;
         
-        this.logger.debug(`🚀 Running validation for ${type}: ${name}`);
-        this.logger.debug(`📊 Tests to validate: ${tests.length}`);
+        logger.debug(`🚀 Running validation for ${type}: ${name}`);
+        logger.debug(`📊 Tests to validate: ${tests.length}`);
         
         // Group tests by validation method
         const testsByMethod = this.groupTestCasesByMethod(tests);
@@ -159,7 +157,7 @@ class ValidationEngine {
             const validator = this.validators.get(method);
             
             if (!validator) {
-                console.warn(`⚠️  No validator registered for method: ${method}`);
+                logger.warn(`⚠️  No validator registered for method: ${method}`);
                 // Write pending result to tests without validator
                 methodTests.forEach(test => {
                     if (!test.validation) test.validation = { methods: {} };
@@ -186,7 +184,7 @@ class ValidationEngine {
                 for (const [methodName, methodData] of Object.entries(methods)) {
                     if (methodData.result?.skipRemainingTests) {
                         shouldSkipRemaining = true;
-                        this.logger.debug(`Found skip flag from ${methodName} validator - skipping remaining tests`);
+                        logger.debug(`Found skip flag from ${methodName} validator - skipping remaining tests`);
                         break;
                     }
                 }
@@ -194,11 +192,11 @@ class ValidationEngine {
             }
 
             if (shouldSkipRemaining) {
-                this.logger.debug(`⏭️ Skipping ${methodTests.length} tests for ${method} due to previous skip request`);
+                logger.debug(`⏭️ Skipping ${methodTests.length} tests for ${method} due to previous skip request`);
                 continue;
             }
             
-            this.logger.debug(`\n📋 Validating ${methodTests.length} tests with ${validator.validatorName} (${method})...`);
+            logger.debug(`\n📋 Validating ${methodTests.length} tests with ${validator.validatorName} (${method})...`);
             
             await validator.initialize(context);            
             
@@ -222,9 +220,9 @@ class ValidationEngine {
                 }
                 
             } catch (batchError) {
-                console.error(`❌ Error during validateBatch for ${method}: ${batchError.message}`);
-                console.error(batchError.stack);
-                
+                logger.error(`❌ Error during validateBatch for ${method}: ${batchError.message}`);
+                logger.error(batchError.stack);
+
                 // Write error results for tests that don't have results yet
                 methodTests.forEach(test => {
                     const methodResult = test.validation?.methods?.[method]?.result;
@@ -250,12 +248,12 @@ class ValidationEngine {
         // Generate report from testCase objects
         const report = this.generateReport(tests);
         
-        this.logger.debug(`✅ Validation complete for ${type}: ${name}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.PASS)} Passed: ${report.summary.passed}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.FAIL)} Failed: ${report.summary.failed}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.WARNING)} Warning: ${report.summary.warning}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.PENDING)} Pending: ${report.summary.pending}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.IGNORED)} Ignored: ${report.summary.ignored}`);
+        logger.debug(`✅ Validation complete for ${type}: ${name}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.PASS)} Passed: ${report.summary.passed}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.FAIL)} Failed: ${report.summary.failed}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.WARNING)} Warning: ${report.summary.warning}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.PENDING)} Pending: ${report.summary.pending}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.IGNORED)} Ignored: ${report.summary.ignored}`);
 
         return report;
     }
@@ -270,7 +268,7 @@ class ValidationEngine {
     groupTestCasesByMethod(testCases) {
         const groups = {};
         
-        this.logger.debug(`📊 Grouping ${testCases.length} test cases by validation method...`);
+        logger.debug(`📊 Grouping ${testCases.length} test cases by validation method...`);
         
         testCases.forEach(testCase => {
             const methods = Object.keys(testCase.validation?.methods || {});
@@ -293,9 +291,9 @@ class ValidationEngine {
         });
         
         // Log grouping results
-        this.logger.debug('📋 Test Distribution by Method:');
+        logger.debug('📋 Test Distribution by Method:');
         for (const [method, tests] of Object.entries(groups)) {
-            this.logger.debug(`   ${method}: ${tests.length} tests`);
+            logger.debug(`   ${method}: ${tests.length} tests`);
         }
         
         return groups;
@@ -376,14 +374,14 @@ class ValidationEngine {
             ? Math.round((report.summary.passed / completed) * 100) 
             : 0;
 
-        this.logger.debug(`📊 Validation Summary:`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.PASS)} Passed: ${report.summary.passed}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.FAIL)} Failed: ${report.summary.failed}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.WARNING)} Warning: ${report.summary.warning}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.PENDING)} Pending: ${report.summary.pending}`);
-        this.logger.debug(`   ${TestStatus.getIcon(TestStatus.IGNORED)} Ignored: ${report.summary.ignored}`);
-        this.logger.debug(`   📈 Completion: ${report.summary.completionRate}%`);
-        this.logger.debug(`   🎯 Pass Rate: ${report.summary.passRate}%`);
+        logger.debug(`📊 Validation Summary:`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.PASS)} Passed: ${report.summary.passed}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.FAIL)} Failed: ${report.summary.failed}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.WARNING)} Warning: ${report.summary.warning}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.PENDING)} Pending: ${report.summary.pending}`);
+        logger.debug(`   ${TestStatus.getIcon(TestStatus.IGNORED)} Ignored: ${report.summary.ignored}`);
+        logger.debug(`   📈 Completion: ${report.summary.completionRate}%`);
+        logger.debug(`   🎯 Pass Rate: ${report.summary.passRate}%`);
 
         return report;
     }
@@ -417,7 +415,7 @@ class ValidationEngine {
                 
                 // Defensive check: Skip if test is not a valid object
                 if (typeof test !== 'object' || test === null) {
-                    console.warn(`⚠️ Warning: Test ${testNumber} in category ${category} is not a valid object (type: ${typeof test}). Skipping...`);
+                    logger.warn(`⚠️ Warning: Test ${testNumber} in category ${category} is not a valid object (type: ${typeof test}). Skipping...`);
                     continue; // Skip this test and move to next
                 }
                 

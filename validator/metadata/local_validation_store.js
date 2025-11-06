@@ -53,6 +53,7 @@ const config = require('../config');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const logger = require('../utils/logger');
 
 class LocalValidationStore extends ValidationStoreInterface {
     constructor(localConfig = {}) {
@@ -88,7 +89,6 @@ class LocalValidationStore extends ValidationStoreInterface {
      * Initialize local handler - create directory structure
      */
     async initialize() {
-        const logger = require('../utils/logger');
         logger.debug(`📋 Initializing LocalValidationStore...`);
         logger.debug(`   📁 Results directory: ${path.resolve(this.resultsDir)}`);
         logger.debug(`   📁 Metadata directory: ${path.resolve(this.metadataDir)}`);
@@ -109,7 +109,7 @@ class LocalValidationStore extends ValidationStoreInterface {
             // Find metadata file by validation ID
             const metadataPath = await this.findMetadataPath(validationId);
             if (!metadataPath) {
-                console.log(`📝 Metadata not found for validation ID: ${validationId}`);
+                logger.info(`📝 Metadata not found for validation ID: ${validationId}`);
                 
                 // Ask user if they want to create new metadata
                 const inquirer = require('inquirer');
@@ -123,11 +123,11 @@ class LocalValidationStore extends ValidationStoreInterface {
                 ]);
                 
                 if (!createAnswer.createNew) {
-                    console.log(`   Skipping metadata creation for ${validationId}`);
+                    logger.info(`   Skipping metadata creation for ${validationId}`);
                     return null;
                 }
                 
-                console.log(`   Creating new metadata entry...`);
+                logger.info(`   Creating new metadata entry...`);
                 
                 // Prompt user for metadata information
                 const newMetadata = await this.promptForNewMetadata(validationId);
@@ -135,7 +135,7 @@ class LocalValidationStore extends ValidationStoreInterface {
                 // Create the new metadata entry
                 const createdMetadata = await this.create(newMetadata);
                 
-                console.log(`✅ Created new metadata entry for ${createdMetadata.workloadName}`);
+                logger.info(`✅ Created new metadata entry for ${createdMetadata.workloadName}`);
                 return createdMetadata;
             }
             
@@ -145,7 +145,7 @@ class LocalValidationStore extends ValidationStoreInterface {
             
             return metadata;
         } catch (error) {
-            console.error(`❌ Failed to get metadata for ID ${validationId}:`, error.message);
+            logger.error(`❌ Failed to get metadata for ID ${validationId}:`, error.message);
             return null;
         }
     }
@@ -166,9 +166,9 @@ class LocalValidationStore extends ValidationStoreInterface {
             
             if (existingValidationId) {
                 // Add visual separation and clear messaging
-                console.log('\n' + '═'.repeat(60));
-                console.log('🔍 EXISTING VALIDATION DETECTED');
-                console.log('═'.repeat(60));
+                logger.info('\n' + '═'.repeat(60));
+                logger.info('🔍 EXISTING VALIDATION DETECTED');
+                logger.info('═'.repeat(60));
                 
                 // Prompt user to continue existing or create new
                 const inquirer = require('inquirer');
@@ -191,16 +191,16 @@ class LocalValidationStore extends ValidationStoreInterface {
                     }
                 ]);
                 
-                console.log('═'.repeat(60));
+                logger.info('═'.repeat(60));
                 
                 if (answer.action === 'continue') {
-                    console.log(`✅ Using existing validation #${existingValidationId}`);
-                    console.log('═'.repeat(60) + '\n');
+                    logger.info(`✅ Using existing validation #${existingValidationId}`);
+                    logger.info('═'.repeat(60) + '\n');
                     // Return existing metadata
                     return await this.getById(existingValidationId);
                 } else {
-                    console.log(`✨ Creating new validation #${parseInt(existingValidationId) + 1}`);
-                    console.log('═'.repeat(60) + '\n');
+                    logger.info(`✨ Creating new validation #${parseInt(existingValidationId) + 1}`);
+                    logger.info('═'.repeat(60) + '\n');
                 }
             }
             
@@ -227,11 +227,10 @@ class LocalValidationStore extends ValidationStoreInterface {
             // Update index
             await this.updateIndex(metadata);
             
-            const logger = require('../utils/logger');
             logger.debug(`✅ Created metadata for ${metadata.workloadName} (ID: ${metadata.validationId})`);
             return metadata;
         } catch (error) {
-            console.error(`❌ Failed to create metadata:`, error.message);
+            logger.error(`❌ Failed to create metadata:`, error.message);
             throw error;
         }
     }
@@ -275,7 +274,7 @@ class LocalValidationStore extends ValidationStoreInterface {
                 // Clean up backup
                 fs.unlinkSync(backupPath);
                 
-                console.log(`✅ Updated metadata for ${updated.workloadName} (ID: ${validationId})`);
+                logger.info(`✅ Updated metadata for ${updated.workloadName} (ID: ${validationId})`);
                 return updated;
             } catch (writeError) {
                 // Restore from backup on failure
@@ -284,7 +283,7 @@ class LocalValidationStore extends ValidationStoreInterface {
                 throw writeError;
             }
         } catch (error) {
-            console.error(`❌ Failed to update metadata for ID ${validationId}:`, error.message);
+            logger.error(`❌ Failed to update metadata for ID ${validationId}:`, error.message);
             throw error;
         }
     }
@@ -313,10 +312,10 @@ class LocalValidationStore extends ValidationStoreInterface {
             // Remove from index
             await this.removeFromIndex(validationId);
             
-            console.log(`✅ Deleted metadata for ID ${validationId} (moved to ${deletedDir})`);
+            logger.info(`✅ Deleted metadata for ID ${validationId} (moved to ${deletedDir})`);
             return true;
         } catch (error) {
-            console.error(`❌ Failed to delete metadata for ID ${validationId}:`, error.message);
+            logger.error(`❌ Failed to delete metadata for ID ${validationId}:`, error.message);
             return false;
         }
     }
@@ -394,9 +393,9 @@ class LocalValidationStore extends ValidationStoreInterface {
             // Write updated comments
             await this.writeJsonFile(commentsPath, comments);
             
-            console.log(`✅ Added ${type} comment to ${validationId}`);
+            logger.info(`✅ Added ${type} comment to ${validationId}`);
         } catch (error) {
-            console.error(`❌ Failed to add comment:`, error.message);
+            logger.error(`❌ Failed to add comment:`, error.message);
             throw error;
         }
     }
@@ -457,10 +456,10 @@ class LocalValidationStore extends ValidationStoreInterface {
             attachments.push(attachment);
             await this.writeJsonFile(attachmentsIndexPath, attachments);
             
-            console.log(`✅ Attached file ${fileName} to ${validationId} (ID: ${attachmentId})`);
+            logger.info(`✅ Attached file ${fileName} to ${validationId} (ID: ${attachmentId})`);
             return attachment;
         } catch (error) {
-            console.error(`❌ Failed to attach file:`, error.message);
+            logger.error(`❌ Failed to attach file:`, error.message);
             throw error;
         }
     }
@@ -484,7 +483,7 @@ class LocalValidationStore extends ValidationStoreInterface {
             const indexContent = fs.readFileSync(attachmentsIndexPath, 'utf8');
             return JSON.parse(indexContent);
         } catch (error) {
-            console.error(`❌ Failed to list attachments:`, error.message);
+            logger.error(`❌ Failed to list attachments:`, error.message);
             return [];
         }
     }
@@ -530,7 +529,7 @@ class LocalValidationStore extends ValidationStoreInterface {
             
             return fullResults.filter(result => result !== null);
         } catch (error) {
-            console.error(`❌ Failed to find by criteria:`, error.message);
+            logger.error(`❌ Failed to find by criteria:`, error.message);
             return [];
         }
     }
@@ -575,7 +574,7 @@ class LocalValidationStore extends ValidationStoreInterface {
                 hasMore: offset + limit < entries.length
             };
         } catch (error) {
-            console.error(`❌ Failed to list metadata:`, error.message);
+            logger.error(`❌ Failed to list metadata:`, error.message);
             return { items: [], total: 0, offset: 0, limit: 0, hasMore: false };
         }
     }
@@ -590,7 +589,7 @@ class LocalValidationStore extends ValidationStoreInterface {
             const metadata = await context.getMetadata();
             const validationId = metadata.validationId;
             
-            console.log(`\n✅ Approving validation for local ID ${validationId}...`);
+            logger.info(`\n✅ Approving validation for local ID ${validationId}...`);
             
             // Use standard addValidationStatus for comprehensive comment
             await this.addValidationStatus(context);
@@ -620,7 +619,7 @@ class LocalValidationStore extends ValidationStoreInterface {
                 approvedAt: new Date().toISOString()
             };
         } catch (error) {
-            console.error(`❌ Failed to approve validation:`, error.message);
+            logger.error(`❌ Failed to approve validation:`, error.message);
             throw error;
         }
     }
@@ -633,7 +632,7 @@ class LocalValidationStore extends ValidationStoreInterface {
             const metadata = await context.getMetadata();
             const validationId = metadata.validationId;
             
-            console.log(`\n❌ Rejecting validation for local ID ${validationId}...`);
+            logger.info(`\n❌ Rejecting validation for local ID ${validationId}...`);
             
             // Use standard addValidationStatus for comprehensive comment
             await this.addValidationStatus(context);
@@ -661,7 +660,7 @@ class LocalValidationStore extends ValidationStoreInterface {
                 rejectedAt: new Date().toISOString()
             };
         } catch (error) {
-            console.error(`❌ Failed to reject validation:`, error.message);
+            logger.error(`❌ Failed to reject validation:`, error.message);
             throw error;
         }
     }
@@ -700,7 +699,7 @@ class LocalValidationStore extends ValidationStoreInterface {
                 return Math.max(...existingDirs).toString();
             }
         } catch (error) {
-            console.warn(`⚠️ Could not read existing validation IDs: ${error.message}`);
+            logger.warn(`⚠️ Could not read existing validation IDs: ${error.message}`);
         }
         
         return null;
@@ -713,8 +712,8 @@ class LocalValidationStore extends ValidationStoreInterface {
     async promptForNewMetadata(validationId) {
         const inquirer = require('inquirer');
         
-        console.log(`\n🔧 Setting up new validation metadata for ID: ${validationId}`);
-        console.log(`   This will create a new metadata entry in the local storage.`);
+        logger.info(`\n🔧 Setting up new validation metadata for ID: ${validationId}`);
+        logger.info(`   This will create a new metadata entry in the local storage.`);
         
         const answers = await inquirer.prompt([
             {
@@ -808,13 +807,13 @@ class LocalValidationStore extends ValidationStoreInterface {
         };
         
         // Show summary before creating
-        console.log(`\n📋 Creating metadata with the following information:`);
-        console.log(`   Validation ID: ${metadata.validationId}`);
-        console.log(`   Workload: ${metadata.workloadName}`);
-        console.log(`   Stage: ${ValidationStage.getDisplayName(metadata.stage)}`);
-        console.log(`   Owner: ${metadata.owner || 'Not specified'}`);
-        console.log(`   Contact: ${metadata.contact || 'Not specified'}`);
-        console.log(`   Version: ${metadata.versionNumber}`);
+        logger.info(`\n📋 Creating metadata with the following information:`);
+        logger.info(`   Validation ID: ${metadata.validationId}`);
+        logger.info(`   Workload: ${metadata.workloadName}`);
+        logger.info(`   Stage: ${ValidationStage.getDisplayName(metadata.stage)}`);
+        logger.info(`   Owner: ${metadata.owner || 'Not specified'}`);
+        logger.info(`   Contact: ${metadata.contact || 'Not specified'}`);
+        logger.info(`   Version: ${metadata.versionNumber}`);
         
         return metadata;
     }
@@ -896,7 +895,7 @@ class LocalValidationStore extends ValidationStoreInterface {
                     nextId = Math.max(...existingDirs) + 1;
                 }
             } catch (error) {
-                console.warn(`⚠️ Could not read existing validation IDs, using ID 1: ${error.message}`);
+                logger.warn(`⚠️ Could not read existing validation IDs, using ID 1: ${error.message}`);
             }
         }
         
@@ -944,7 +943,7 @@ class LocalValidationStore extends ValidationStoreInterface {
             const content = fs.readFileSync(this.indexFile, 'utf8');
             return JSON.parse(content);
         } catch (error) {
-            console.warn(`⚠️ Failed to load metadata index, creating new one`);
+            logger.warn(`⚠️ Failed to load metadata index, creating new one`);
             return await this.loadOrCreateIndex();
         }
     }
@@ -1002,7 +1001,7 @@ class LocalValidationStore extends ValidationStoreInterface {
             const historyFile = path.join(historyDir, `${Date.now()}_${action}.json`);
             await this.writeJsonFile(historyFile, historyEntry);
         } catch (error) {
-            console.warn(`⚠️ Failed to record history entry:`, error.message);
+            logger.warn(`⚠️ Failed to record history entry:`, error.message);
         }
     }
 
@@ -1043,9 +1042,9 @@ class LocalValidationStore extends ValidationStoreInterface {
             metadata.predecessorValidationId = predecessorId;
             await this.update(currentId, metadata);
             
-            console.log(`✅ Stored predecessor reference: #${predecessorId}`);
+            logger.info(`✅ Stored predecessor reference: #${predecessorId}`);
         } catch (error) {
-            console.error(`❌ Failed to add validation predecessor: ${error.message}`);
+            logger.error(`❌ Failed to add validation predecessor: ${error.message}`);
             throw error;
         }
     }
@@ -1080,9 +1079,9 @@ class LocalValidationStore extends ValidationStoreInterface {
             
             await this.addComment(metadata.validationId, statusComment, 'status_update');
             
-            console.log(`✅ Added validation status comment for ${metadata.validationId}`);
+            logger.info(`✅ Added validation status comment for ${metadata.validationId}`);
         } catch (error) {
-            console.error(`❌ Failed to add validation status: ${error.message}`);
+            logger.error(`❌ Failed to add validation status: ${error.message}`);
             throw error;
         }
     }

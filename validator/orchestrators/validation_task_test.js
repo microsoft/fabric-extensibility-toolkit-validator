@@ -7,6 +7,7 @@ const inquirer = require('inquirer');
 const ValidationTaskBase = require('./validation_task_base');
 const ValidationContext = require('./validation_context');
 const { getGroupChoices, getDefaultGroups, isValidGroup } = require('../validators/test_groups');
+const logger = require('../utils/logger');
 
 
 class ValidationTaskTest extends ValidationTaskBase {
@@ -227,7 +228,6 @@ class ValidationTaskTest extends ValidationTaskBase {
      *   groups: ['Product', 'UX']
      * };
      * const filtered = this.filterTestsByScope(allTests, workloadValidation, scope);
-     * console.log(`Running ${filtered.length} tests`);
      */
     filterTestsByScope(tests, validationData, scope) {
         // If runAll is true, return all tests
@@ -374,8 +374,8 @@ class ValidationTaskTest extends ValidationTaskBase {
             await this.runValidationsItems(scope);
         } catch (error) {
             console.log(chalk.red('❌ Validation execution failed'));
-            console.error(chalk.red(`❌ Critical error in validation workflow: ${error.message}`));
-            console.error(error.stack);
+            logger.error(chalk.red(`❌ Critical error in validation workflow: ${error.message}`));
+            logger.error(error.stack);
         }
     }
 

@@ -206,7 +206,7 @@ class ValidationContext {
     async getMetadata() {
         if(!this._metadata){
             const metadataFilePath = this._getMetadataFilePath();
-            console.log(`📂 Loading metadata state from: ${metadataFilePath}`);
+            logger.info(`📂 Loading metadata state from: ${metadataFilePath}`);
             if (!metadataFilePath) {
                 return null;
             }
@@ -692,7 +692,7 @@ class ValidationContext {
         const chalk = require('chalk');
         
         try {
-            console.log(chalk.cyan('📋 Copying test files from predecessor...'));
+            logger.info('📋 Copying test files from predecessor...');
 
             // Get current metadata to extract workload and stage info
             const metadata = await this.getMetadata();
@@ -706,7 +706,7 @@ class ValidationContext {
             });
 
             if (!predecessorContext) {
-                console.log(chalk.yellow(`⚠️  Could not find predecessor validation directory for Validation #${predecessorValidationId}`));
+                logger.warn(`⚠️  Could not find predecessor validation directory for Validation #${predecessorValidationId}`);
                 return;
             }
 
@@ -715,7 +715,7 @@ class ValidationContext {
             const predecessorItemTests = await predecessorContext.getAllItemTests();
 
             if (!predecessorWorkloadTests && (!predecessorItemTests || Object.keys(predecessorItemTests).length === 0)) {
-                console.log(chalk.yellow(`⚠️  No test files found in predecessor validation #${predecessorValidationId}`));
+                logger.warn(`⚠️  No test files found in predecessor validation #${predecessorValidationId}`);
                 return;
             }
 
@@ -723,7 +723,7 @@ class ValidationContext {
             if (predecessorWorkloadTests) {
                 this.setWorkloadTests(predecessorWorkloadTests);
                 await this.saveWorkloadTests();
-                console.log(chalk.green(`✅ Copied workload tests from predecessor`));
+                logger.info(`✅ Copied workload tests from predecessor`);
             }
 
             // Copy item tests
@@ -732,17 +732,14 @@ class ValidationContext {
                     this.setItemTests(itemName, itemTest);
                     await this.saveItemTests(itemName);
                 }
-                console.log(chalk.green(`✅ Copied ${Object.keys(predecessorItemTests).length} item test(s) from predecessor`));
+                logger.info(`✅ Copied ${Object.keys(predecessorItemTests).length} item test(s) from predecessor`);
             }
 
-            console.log(chalk.green(`✅ Successfully copied test files from predecessor #${predecessorValidationId}`));
+            logger.info(`✅ Successfully copied test files from predecessor #${predecessorValidationId}`);
 
         } catch (error) {
-            console.log(chalk.red(`❌ Failed to copy tests from predecessor: ${error.message}`));
-            if (process.env.DEBUG) {
-                console.error(error.stack);
-            }
-            console.log(chalk.white(`ℹ️  You can manually copy test files if needed`));
+            logger.error(`❌ Failed to copy tests from predecessor: ${error.message}`);
+            logger.error(error.stack);            
         }
     }
 
@@ -783,7 +780,7 @@ class ValidationContext {
         const dirPath = path.join(resultsDir, this.workloadName, this.stage, this.validationId);
 
         await fs.mkdir(dirPath, { recursive: true });
-        console.log(`Validation directory created: ${dirPath}`);
+        logger.debug(`Validation directory created: ${dirPath}`);
         return dirPath;
     }
 
@@ -953,7 +950,7 @@ class ValidationContext {
             
             if (validationDir) {
                 validationContext = ValidationContext._fromValidationDirectory(validationDir);
-                console.log(chalk.white(`Using validation context: ${validationContext} with output directory ${validationContext._getValidationDirectory()}\n`));
+                logger.info(chalk.white(`Using validation context: ${validationContext} with output directory ${validationContext._getValidationDirectory()}\n`));
             } else {
                 // Create new validation context
                 if (options.workloadName && (options.workloadStage || options.stage)) {
@@ -991,10 +988,10 @@ class ValidationContext {
                         validationContext.setMetadata(initialMetadata);
                         await validationContext.saveMetadata();
                     }
-                    
-                    console.log(chalk.green(`✅ Created new validation context: ${validationContext}`));
+
+                    logger.info(chalk.green(`✅ Created new validation context: ${validationContext}`));
                 } else {
-                    console.warn('⚠️ Insufficient information to create validation context - need workloadName and stage');
+                    logger.warn('⚠️ Insufficient information to create validation context - need workloadName and stage');
                 }
             }            
         } catch (error) {

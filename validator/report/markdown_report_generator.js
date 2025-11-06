@@ -9,11 +9,11 @@ const path = require('path');
 const ValidationContext = require('../orchestrators/validation_context');
 const ValidationStatus = require('../orchestrators/validation_status');
 const TestStatus = require('../validators/test_status');
+const logger = require('../utils/logger');
 
 class MarkdownReportGenerator {
 
     constructor() {
-        this.logger = require('../utils/logger');
     }
 
     /**
@@ -23,7 +23,7 @@ class MarkdownReportGenerator {
      */
     async generateConsolidatedReport(context) {
         try {
-            this.logger.debug(`📊 Generating report for: ${context.toString()}`);
+            logger.debug(`📊 Generating report for: ${context.toString()}`);
     
             
             // Find validation files using centralized naming helper

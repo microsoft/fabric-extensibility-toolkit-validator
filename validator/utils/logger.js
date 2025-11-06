@@ -132,7 +132,10 @@ class Logger {
         // Create a basic console logger as fallback
         return winston.createLogger({
             level: 'info',
-            format: winston.format.simple(),
+            format: winston.format.combine(
+                winston.format.colorize(),
+                winston.format.printf(({ level, message }) => message) // Just the message, no level prefix
+            ),
             transports: [
                 new winston.transports.Console()
             ]

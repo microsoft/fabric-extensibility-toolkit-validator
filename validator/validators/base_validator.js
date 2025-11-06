@@ -422,8 +422,8 @@ class BaseValidator {
                 }
             } catch (error) {
                 // Even if validate() itself throws unexpectedly, handle it
-                console.error(`[${this.validatorName}] Unexpected error in validateBatch for ${testCase.testNumber}:`, error.message);
-                console.error(error.stack);
+                logger.error(`[${this.validatorName}] Unexpected error in validateBatch for ${testCase.testNumber}:`, error.message);
+                logger.error(error.stack);
                 this.writeErrorResult(testCase, this.getSupportedMethod(), error);
             }
         }

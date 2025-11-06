@@ -15,6 +15,7 @@ const https = require('https');
 const http = require('http');
 const { URL } = require('url');
 const pdf = require('pdf-parse');
+const logger = require('../utils/logger');
 
 class AttestationDownloader {
     constructor(options = {}) {
@@ -43,16 +44,16 @@ class AttestationDownloader {
         this.finalUrl = url;
 
         try {
-            console.log(`\n📥 Downloading attestation from: ${url}`);
+            logger.info(`\n📥 Downloading attestation from: ${url}`);
             
             const result = await this._followRedirects(url, 0);
-            
-            console.log(`✅ Download complete`);
-            console.log(`   Final URL: ${this.finalUrl}`);
-            console.log(`   Status Code: ${this.statusCode}`);
-            console.log(`   Content Type: ${this.contentType}`);
-            console.log(`   Redirects: ${this.redirectChain.length - 1}`);
-            console.log(`   Content Size: ${result.content.length} bytes`);
+
+            logger.info(`✅ Download complete`);
+            logger.info(`   Final URL: ${this.finalUrl}`);
+            logger.info(`   Status Code: ${this.statusCode}`);
+            logger.info(`   Content Type: ${this.contentType}`);
+            logger.info(`   Redirects: ${this.redirectChain.length - 1}`);
+            logger.info(`   Content Size: ${result.content.length} bytes`);
 
             return {
                 success: true,
@@ -68,7 +69,7 @@ class AttestationDownloader {
             };
 
         } catch (error) {
-            console.error(`❌ Download failed: ${error.message}`);
+            logger.error(`❌ Download failed: ${error.message}`);
             
             return {
                 success: false,
@@ -121,9 +122,9 @@ class AttestationDownloader {
                 // Handle redirects (3xx status codes)
                 if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                     const redirectUrl = this._resolveRedirectUrl(url, res.headers.location);
-                    
-                    console.log(`   🔄 Redirect ${redirectCount + 1}: ${res.statusCode} → ${redirectUrl}`);
-                    
+
+                    logger.info(`   🔄 Redirect ${redirectCount + 1}: ${res.statusCode} → ${redirectUrl}`);
+
                     this.redirectChain.push(redirectUrl);
                     this.finalUrl = redirectUrl;
 
@@ -348,7 +349,7 @@ class AttestationDownloader {
             
             if (isPDF) {
                 try {
-                    console.log('   📄 Detected PDF document, extracting text...');
+                    logger.info('   📄 Detected PDF document, extracting text...');
                     const pdfData = await AttestationDownloader.extractTextFromPDF(result.buffer);
                     
                     result.textContent = pdfData.text;
@@ -359,10 +360,10 @@ class AttestationDownloader {
                         info: pdfData.info,
                         version: pdfData.version
                     };
-                    
-                    console.log(`   ✅ Extracted ${pdfData.text.length} characters from ${pdfData.pages} pages`);
+
+                    logger.info(`   ✅ Extracted ${pdfData.text.length} characters from ${pdfData.pages} pages`);
                 } catch (pdfError) {
-                    console.warn(`   ⚠️  PDF extraction failed: ${pdfError.message}`);
+                    logger.warn(`   ⚠️  PDF extraction failed: ${pdfError.message}`);
                     result.textContent = '';
                     result.isPDF = true;
                     result.isHTML = false;
@@ -373,13 +374,13 @@ class AttestationDownloader {
                 const isHTML = AttestationDownloader.isHTML(result.content);
                 
                 if (isHTML) {
-                    console.log('   📝 Detected HTML document, extracting text...');
+                    logger.info('   📝 Detected HTML document, extracting text...');
                     result.textContent = AttestationDownloader.extractTextFromHTML(result.content);
                     result.isHTML = true;
                     result.isPDF = false;
-                    console.log(`   ✅ Extracted ${result.textContent.length} characters from HTML`);
+                    logger.info(`   ✅ Extracted ${result.textContent.length} characters from HTML`);
                 } else {
-                    console.log('   📄 Plain text document');
+                    logger.info('   📄 Plain text document');
                     result.textContent = result.content;
                     result.isHTML = false;
                     result.isPDF = false;

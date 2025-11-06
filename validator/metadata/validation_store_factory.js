@@ -35,12 +35,12 @@
 
 const LocalValidationStore = require('./local_validation_store');
 const config = require('../config');
+const logger = require('../utils/logger');
 
 class ValidationStoreFactory {
     constructor() {
         this.stores = new Map(); // Cache for store instances
         this.defaultType = config.store.type;
-        this.logger = require('../utils/logger');
         
         // Registry for dynamically registered store types
         this.registeredTypes = new Map();
@@ -80,7 +80,7 @@ class ValidationStoreFactory {
         };
         
         this.registeredTypes.set(type.toLowerCase(), registration);
-        console.log(`📦 Registered store type: ${type}`);
+        logger.debug(`📦 Registered store type: ${type}`);
     }
 
     /**
@@ -89,7 +89,7 @@ class ValidationStoreFactory {
      */
     unregisterStoreType(type) {
         if (this.registeredTypes.delete(type.toLowerCase())) {
-            console.log(`🗑️ Unregistered store type: ${type}`);
+            logger.debug(`🗑️ Unregistered store type: ${type}`);
         }
     }
 
@@ -116,7 +116,7 @@ class ValidationStoreFactory {
         }
         
         // Create store instance using registered class
-        console.log(`🔧 Creating ${registration.name}...`);
+        logger.debug(`🔧 Creating ${registration.name}...`);
         const store = await this.createStoreInstance(registration.storeClass, storeConfig);
         
         // Initialize store
@@ -125,7 +125,7 @@ class ValidationStoreFactory {
         // Cache the store instance
         this.stores.set(cacheKey, store);
         
-        console.log(`✅ ${registration.name} created and cached`);
+        logger.debug(`✅ ${registration.name} created and cached`);
         return store;
     }
 
@@ -194,25 +194,25 @@ class ValidationStoreFactory {
      */
     clearCache() {
         this.handlers.clear();
-        console.log('🧹 Cleared metadata handler cache');
+        logger.debug('🧹 Cleared metadata handler cache');
     }
 
     /**
      * Cleanup all cached handlers
      */
     async cleanup() {
-        console.log('🧹 Cleaning up metadata handlers...');
+        logger.info('🧹 Cleaning up metadata handlers...');
         
         for (const [cacheKey, handler] of this.handlers) {
             try {
                 await handler.cleanup();
             } catch (error) {
-                console.warn(`⚠️ Failed to cleanup handler ${cacheKey}:`, error.message);
+                logger.warn(`⚠️ Failed to cleanup handler ${cacheKey}:`, error.message);
             }
         }
         
         this.clearCache();
-        console.log('✅ All metadata handlers cleaned up');
+        logger.info('✅ All metadata handlers cleaned up');
     }
 
     /**
@@ -258,7 +258,7 @@ class ValidationStoreFactory {
      */
     async testStore(type, storeConfig = {}) {
         try {
-            console.log(`🔍 Testing ${type} validation store...`);
+            logger.info(`🔍 Testing ${type} validation store...`);
             
             // Create store without caching
             let store = null;
@@ -296,14 +296,14 @@ class ValidationStoreFactory {
             // Cleanup test store
             await store.cleanup();
             
-            console.log(`✅ ${type} store test successful`);
+            logger.info(`✅ ${type} store test successful`);
             return {
                 success: true,
                 type: type,
                 message: 'Store test completed successfully'
             };
         } catch (error) {
-            console.error(`❌ ${type} store test failed:`, error.message);
+            logger.error(`❌ ${type} store test failed:`, error.message);
             return {
                 success: false,
                 type: type,

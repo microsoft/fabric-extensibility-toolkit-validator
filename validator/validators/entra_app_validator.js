@@ -1417,7 +1417,7 @@ class EntraAppValidator extends BaseValidator {
                         } else if (res.statusCode === 404) {
                             resolve(null); // Not found
                         } else {
-                            console.log(`   ⚠️  Microsoft Graph API error: ${res.statusCode} - ${response.error?.message || data}`);
+                            this.logger.warn(`   ⚠️  Microsoft Graph API error: ${res.statusCode} - ${response.error?.message || data}`);
                             resolve(null);
                         }
                     } catch (error) {

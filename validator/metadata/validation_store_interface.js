@@ -55,6 +55,8 @@
  * @abstract
  * @class ValidationStoreInterface
  */
+const logger = require('../utils/logger');
+
 class ValidationStoreInterface {
     /**
      * Create a validation store
@@ -345,7 +347,7 @@ class ValidationStoreInterface {
      */
     async initialize() {
         // Default implementation - subclasses can override
-        console.log(`📋 Initializing ${this.storeType}...`);
+        logger.debug(`📋 Initializing ${this.storeType}...`);
     }
 
     /**
@@ -355,7 +357,7 @@ class ValidationStoreInterface {
      */
     async cleanup() {
         // Default implementation - subclasses can override
-        console.log(`🧹 Cleaning up ${this.storeType}...`);
+        logger.debug(`🧹 Cleaning up ${this.storeType}...`);
     }
 }
 
