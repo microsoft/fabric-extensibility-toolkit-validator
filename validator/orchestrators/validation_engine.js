@@ -128,7 +128,7 @@ class ValidationEngine {
     getRequiredTestCases() {
         const allTests = this.getAllTestCases();
         return allTests.filter(test => {
-            const stageConfig = test.validation?.states?.[this.stage];
+            const stageConfig = test.requirement?.[this.stage];
             return stageConfig?.required === true;
         });
     }
@@ -421,9 +421,8 @@ class ValidationEngine {
                 
                 stats.total++;
 
-                //Failing tests should runn agian. 
-                if (TestStatus.isCompleted(test.status) && 
-                    !TestStatus.isFailing(test.status)) {
+                //Failing tests should run again. 
+                if (TestStatus.isCompleted(test.status)) {
                     stats.completed++;
                 } else {
                     stats.pending++;
@@ -493,9 +492,9 @@ class ValidationEngine {
             return TestStatus.PENDING;
         }
         // Get stage-specific configuration
-        const stageConfig = test[validationStage] || {};
+        const stageConfig = test.requirement?.[validationStage] || {};
         const failOnStatus = stageConfig.failOnStatus || TestStatus.FAIL;
-        const required = stageConfig.required || true;
+        const required = stageConfig.required === true; // Only required if explicitly set to true
 
         if(TestStatus.isIgnored(failOnStatus) && hasIgnored){
             return required ? TestStatus.FAIL : TestStatus.WARNING;
@@ -643,12 +642,12 @@ class ValidationEngine {
                 const test = tests[testNumber];
                 const status = test.status ? test.status.toUpperCase() : TestStatus.PENDING;
 
-                if (TestStatus.isPassing(status)) {
-                    counts.passed++;
+                if (TestStatus.isWarning(status)) {
+                    counts.warning++;
                 } else if (TestStatus.isFailing(status)) {
                     counts.failed++;
-                } else if (TestStatus.isWarning(status)) {
-                    counts.warning++;
+                } else if (TestStatus.isPassing(status)) {
+                    counts.passed++;
                 } else if (TestStatus.isIgnored(status)) {
                     counts.ignored++;
                 }

@@ -56,6 +56,7 @@
  * @class ValidationStoreInterface
  */
 const logger = require('../utils/logger');
+const ValidationContext = require('../orchestrators/validation_context');
 
 class ValidationStoreInterface {
     /**
@@ -199,6 +200,55 @@ class ValidationStoreInterface {
      */
     async findByCriteria(criteria) {
         throw new Error('findByCriteria() must be implemented by subclass');
+    }
+
+    /**
+     * Find the highest validation ID for the same workload and stage
+     * @param {string} workloadName - Workload name
+     * @param {string} stage - Validation stage
+     * @param {string} [excludeValidationId] - Optional validation ID to exclude from results
+     * @returns {Promise<string|null>} Highest validation ID or null if none found
+     */
+    async findLatestValidationId(workloadName, stage, excludeValidationId = null) {
+        const path = require('path');
+        const fs = require('fs');
+        
+        try {
+            // Build the stage directory path using the project directory
+            const projectDir = ValidationContext._getProjectDirectory();
+            const stageDir = path.join(projectDir, 'Results', workloadName, stage);
+            
+            // Check if directory exists
+            if (!fs.existsSync(stageDir)) {
+                return null;
+            }
+            
+            // Get all subdirectories (validation IDs) 
+            const entries = fs.readdirSync(stageDir, { withFileTypes: true });
+            let validationIds = entries
+                .filter(dirent => dirent.isDirectory())
+                .map(dirent => dirent.name)
+                .filter(name => /^\d+$/.test(name)) // Only numeric directories
+                .map(id => parseInt(id, 10));
+            
+            // Exclude the specified validation ID if provided
+            if (excludeValidationId) {
+                validationIds = validationIds.filter(id => id.toString() !== excludeValidationId);
+            }
+            
+            // Sort descending (highest first)
+            validationIds.sort((a, b) => b - a);
+            
+            // Return the highest validation ID found
+            if (validationIds.length > 0) {
+                return validationIds[0].toString();
+            } else {
+                return null;
+            }
+            
+        } catch (error) {
+            return null;
+        }
     }
 
     /**
@@ -359,6 +409,7 @@ class ValidationStoreInterface {
         // Default implementation - subclasses can override
         logger.debug(`🧹 Cleaning up ${this.storeType}...`);
     }
+
 }
 
 module.exports = ValidationStoreInterface;

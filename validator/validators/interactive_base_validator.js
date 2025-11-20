@@ -152,7 +152,7 @@ class InteractiveBaseValidator extends BaseValidator {
         // Determine if test is required or optional based on current stage
         const stage = context.context?._metadata?.stage;
         const requirement = testCase.requirement?.[stage];
-        const isRequired = requirement?.required !== false; // Default to required if not specified
+        const isRequired = requirement?.required === true; // Only required if explicitly set to true
         const requirementBadge = isRequired ? 'REQUIRED' : 'OPTIONAL';
 
         console.log(chalk.cyan('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'));
@@ -471,7 +471,7 @@ class InteractiveBaseValidator extends BaseValidator {
      * @returns {Promise<string>} - User-provided URL
      * @private
      */
-    async _promptForTargetURL(testName) {
+    async _promptForTargetURL(testName, optional = false) {
         const inquirer = require('inquirer');
         const chalk = require('chalk');
         
@@ -483,6 +483,9 @@ class InteractiveBaseValidator extends BaseValidator {
                 name: 'url',
                 message: '🌐 Please enter the target URL for UX validation:',
                 validate: (input) => {
+                    if (optional && (!input || !input.trim())) {
+                        return true; // Allow empty input if optional
+                    }
                     if (!input || !input.trim()) {
                         return 'URL cannot be empty';
                     }

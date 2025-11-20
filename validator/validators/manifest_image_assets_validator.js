@@ -564,6 +564,10 @@ class ManifestImageAssetsValidator extends BaseValidator {
             result.evidence = this._buildEvidence(perImageResults);
             result.actionsRequired = this._buildActionsRequired(perImageResults);
         } else {
+            // Calculate counts for PASS evidence
+            const validTypeCount = perImageResults.filter(img => img.hasValidType).length;
+            const customCount = perImageResults.filter(img => img.isCustom).length;
+            
             result.status = TestStatus.PASS;
             result.findings = findings;
             result.evidence = `All images have approved types and are custom (not template images). Valid types: ${validTypeCount}, Custom images: ${customCount}`;

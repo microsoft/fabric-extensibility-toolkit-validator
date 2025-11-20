@@ -193,19 +193,18 @@ class ValidationTaskBase {
                 throw new Error(`Failed to retrieve metadata for validation ${this.options.validationId}`);
             }
 
-            // Ask for predecessor validation ID (for linking validation tasks)
-            await this._checkForSuccessor(metadata);
-
-            
             // Initialize validation object with IN_PROGRESS status
             if (!metadata.validation) {
                 metadata.validation = {};
             }
             metadata.validation.status = ValidationStatus.IN_PROGRESS;
             
-            // Set metadata on context
+            // Set metadata on context (initialize context before using it)
             this.context = await ValidationContext.load(metadata)
             this.context.setMetadata(metadata)
+
+            // Ask for predecessor validation ID (for linking validation tasks)
+            await this._checkForSuccessor(metadata);
 
             // Save metadata
             await this.context.saveMetadata(metadata);
@@ -215,17 +214,46 @@ class ValidationTaskBase {
     async _checkForSuccessor(metadata) {
         this.logStep('🔗', 'Linking validation tasks...');
         
+        // Debug: Check if metadataHandler is properly initialized
+        if (!this.metadataHandler) {
+            this.logError('❌', 'metadataHandler is not initialized when trying to find predecessor');
+            throw new Error('metadataHandler not initialized');
+        }
+
         // Check if predecessorValidationId was provided via CLI
         let predecessorId = this.options.predecessorValidationId;
         
         if (!predecessorId) {
-            // If not provided via CLI, prompt the user
-            const presuccessorAnswer = await inquirer.prompt([
+            let suggestedPredecessorId = null;
+            let defaultValue = '';
+            let promptMessage = 'Is there a predecessor validation task? Enter Validation ID (or press Enter to skip):';
+            
+            try {
+                // Use the store to find the latest validation ID, excluding the current one
+                suggestedPredecessorId = await this.metadataHandler.findLatestValidationId(
+                    metadata.workloadName, 
+                    metadata.stage, 
+                    metadata.validationId
+                );
+                
+                // If we found a suggestion, update the prompt and default
+                if (suggestedPredecessorId) {
+                    defaultValue = suggestedPredecessorId;
+                    promptMessage = `Is there a predecessor validation task? Enter Validation ID (default: ${suggestedPredecessorId}):`;
+                    this.logInfo(`   💡 Found previous validation #${suggestedPredecessorId} for ${metadata.workloadName} (${metadata.stage})`);
+                }
+                
+            } catch (error) {
+                this.logError('Failed to find latest validation ID', error);
+            }
+            
+            // Prompt the user with the suggestion as default
+            const predecessorAnswer = await inquirer.prompt([
                 {
                     type: 'input',
                     name: 'predecessorValidationId',
-                    message: 'Is there a predecessor validation task? Enter Validation ID (or press Enter to skip):',
-                    default: '',
+                    message: promptMessage,
+                    default: defaultValue,
                     validate: (input) => {
                         if (!input || input.trim() === '') {
                             return true; // Allow empty (no predecessor)
@@ -234,11 +262,15 @@ class ValidationTaskBase {
                         if (!/^\d+$/.test(input.trim())) {
                             return 'Please enter a valid Validation ID (numbers only) or press Enter to skip';
                         }
+                        // Don't allow linking to itself
+                        if (input.trim() === metadata.validationId) {
+                            return 'Cannot link to the same validation ID';
+                        }
                         return true;
                     }
                 }
             ]);
-            predecessorId = presuccessorAnswer.predecessorValidationId;
+            predecessorId = predecessorAnswer.predecessorValidationId;
         } else {
             this.logInfo(`Using CLI-provided predecessor validation ID: #${predecessorId}`);
         }
@@ -256,7 +288,11 @@ class ValidationTaskBase {
                 );
                 this.logSuccess(`Linked to predecessor validation: #${trimmedPredecessorId}`);
             } catch (relationError) {
-                logger.warn(`⚠️ Failed to create validation relation: ${relationError.message}`);
+                try {
+                    logger.warn(`⚠️ Failed to create validation relation: ${relationError.message}`);
+                } catch (loggerError) {
+                    // Logger not initialized properly - continue with console only
+                }
                 this.logSuccess(`Stored predecessor reference: #${trimmedPredecessorId}`);
             }
             
@@ -361,7 +397,11 @@ class ValidationTaskBase {
     logStep(step, message, additional='', newline=false) {
         const output = `\n${additional}${step} ${message}${newline ? '\n' : ''}`;
         console.log(chalk.cyan(output));
-        logger.debug(`${additional}${step} ${message}`);
+        try {
+            logger.debug(`${additional}${step} ${message}`);
+        } catch (error) {
+            // Logger not initialized properly - continue with console only
+        }
     }
 
     /**
@@ -377,7 +417,11 @@ class ValidationTaskBase {
         }
         const output = `${additional}   ✅ ${message}${newline ? '\n' : ''}`;
         console.log(chalk.green(output));
-        logger.debug(`${additional}   ✅ ${message}`);
+        try {
+            logger.debug(`${additional}   ✅ ${message}`);
+        } catch (error) {
+            // Logger not initialized properly - continue with console only
+        }
     }
 
     /**
@@ -393,7 +437,11 @@ class ValidationTaskBase {
         }
         const output = `${additional}   ⚠️  ${message}${newline ? '\n' : ''}`;
         console.log(chalk.yellow(output));
-        logger.debug(`${additional}   ⚠️  ${message}`);
+        try {
+            logger.debug(`${additional}   ⚠️  ${message}`);
+        } catch (error) {
+            // Logger not initialized properly - continue with console only
+        }
     }
 
     /**
@@ -406,7 +454,11 @@ class ValidationTaskBase {
     logError(message, error, additional='', newline=false) {
         const output = `${additional}   ❌ ${message}${newline ? '\n' : ''}`;
         console.log(chalk.red(output));
-        logger.debug(`${additional}   ❌ ${message}`);
+        try {
+            logger.debug(`${additional}   ❌ ${message}`);
+        } catch (loggerError) {
+            // Logger not initialized properly - continue with console only
+        }
         if (error && process.env.DEBUG) {
             console.error(error.stack);
         }
@@ -425,7 +477,11 @@ class ValidationTaskBase {
         }
         const output = `${additional}   ${message}${newline ? '\n' : ''}`;
         console.log(chalk.white(output));
-        logger.debug(`${additional}   ${message}`);
+        try {
+            logger.debug(`${additional}   ${message}`);
+        } catch (error) {
+            // Logger not initialized properly - continue with console only
+        }
     }
 
     async generateReports() {
@@ -492,6 +548,17 @@ class ValidationTaskBase {
         metadata.validation.by = validationData.by || metadata.validation.by || this.options.by || 'Certification Team';
         metadata.validation.reason = validationData.reason || metadata.validation.reason;
         metadata.validation.conditions = validationData.conditions || metadata.validation.conditions;
+        
+        // Exception approval specific fields
+        if (validationData.approvedBy) {
+            metadata.validation.approvedBy = validationData.approvedBy;
+        }
+        if (validationData.exceptionReason) {
+            metadata.validation.exceptionReason = validationData.exceptionReason;
+        }
+        if (validationData.exceptions) {
+            metadata.validation.exceptions = validationData.exceptions;
+        }
 
         await this.context.saveMetadata();    
         return metadata;  

@@ -384,22 +384,16 @@ class ManifestValidator extends BaseValidator {
 
         // Get method config options
         const isAssetLocal = config?.isAssetLocal === true;
-        const isRequired = config?.required !== true;
         const fieldCheckEqual = config?.fieldCheckEqual; // Field to compare against
 
         const fieldResult = this.validateField(config, fieldPath, manifest, context);
         
         if (!fieldResult.exists) {
-            // Field doesn't exist
-            if (isRequired) {
-                result.status = TestStatus.FAIL;
-                result.findings = [`Required field '${fieldPath}' not found in manifest`];
-                result.actionsRequired = [`Add '${fieldPath}' to manifest`];
-            } else {
-                result.status = TestStatus.PASS;
-                result.findings = [`Optional field '${fieldPath}' not found in manifest (acceptable)`];
-                result.actionsRequired = [];
-            }
+            // Field doesn't exist - always report as FAIL at method level
+            // The test-level logic will handle optional vs required based on stage requirements
+            result.status = TestStatus.FAIL;
+            result.findings = [`Field '${fieldPath}' not found in manifest`];
+            result.actionsRequired = [`Add '${fieldPath}' to manifest`];
             result.extractedValue = '';
         } else {
             let finalValue = fieldResult.value;

@@ -10,6 +10,7 @@ const ValidationContext = require('../orchestrators/validation_context');
 const ValidationStatus = require('../orchestrators/validation_status');
 const TestStatus = require('../validators/test_status');
 const logger = require('../utils/logger');
+const config = require('../config');
 
 class MarkdownReportGenerator {
 
@@ -171,7 +172,7 @@ class MarkdownReportGenerator {
         }
         
         if (isComplete) {
-            md += ` - **Status:** ${ValidationStatus.getIcon(validationStatus)} ${validationStatus}\n`;
+            md += ` - **Status:** ${ValidationStatus.getIcon(validationStatus)} ${ValidationStatus.getDisplayText(validationStatus)}\n`;
             
             // Add validation reason if available
             if (metadata.validation?.reason) {
@@ -263,7 +264,7 @@ class MarkdownReportGenerator {
             for (const testKey in tests) {
                 const test = tests[testKey];
                 const anchor = `workload-${test.testNumber.replace(/\./g, '')}`;
-                md += this.generateTestEntry(test, stage, anchor);
+                md += this.generateTestEntry(test, stage, anchor, 'workload');
             }
         }
         
@@ -287,7 +288,7 @@ class MarkdownReportGenerator {
             for (const testKey in tests) {
                 const test = tests[testKey];
                 const anchor = `item-${itemName.replace(/\./g, '')}-${test.testNumber.replace(/\./g, '')}`;
-                md += this.generateTestEntry(test, stage, anchor);
+                md += this.generateTestEntry(test, stage, anchor, 'item');
             }
         }
         
@@ -297,26 +298,37 @@ class MarkdownReportGenerator {
     /**
      * Generate single test entry
      */
-    generateTestEntry(test, stage, anchor = null) {
+    generateTestEntry(test, stage, anchor = null, testType = 'workload') {
         const statusIcon = TestStatus.getIcon(test.status);
         const testNumber = test.testNumber || '';
         const testName = test.name || test.description || 'Test';
         
         // Use standard Markdown heading - the converter will auto-generate anchors
-        let md = `#### ${statusIcon} ${testNumber} - ${testName}\n\n`;
-        
-        // Add description if available
-        if (test.description && test.description.trim() !== '') {
-            md += `**Description:** ${test.description}\n\n`;
-        }
+        let md = `#### ${testNumber} - ${testName}\n\n`;
 
         // Determine Required Status based on stage
-        const stageConfig = test[stage] || {};
-        const isRequired = stageConfig.required !== undefined ? stageConfig.required : true;
-        const requiredStatus = isRequired ? 'Required' : 'Optional';
+        const stageConfig = test.requirement?.[stage] || {};
+        const isRequired = stageConfig.required === true; // Only required if explicitly set to true
+        const requiredStatus = isRequired ? '✅ Required' : '⚠️ Optional';
 
         // Overall Status
-        md += `**Overall Status:** ${test.status} | ${requiredStatus}\n\n`;
+        md += `**Status:** ${statusIcon} ${test.status}\n`;
+        md += `**Required:** ${requiredStatus}\n`;
+        
+        // Add link to public documentation
+        const testNumberForLink = testNumber.replace(/\./g, '');
+        
+        md += `**Documentation:** [Testcase ${testNumber}](${
+            testType === 'workload' ? 
+            config.reports.documentationLinks.workload: 
+            config.reports.documentationLinks.item}#${testNumberForLink})\n`;
+
+                // Add description if available
+        if (test.description && test.description.trim() !== '') {
+            md += `**Description:**\n\n`;
+            md += `${test.description}\n\n`;
+        }
+
         
         // Get the validation methods used
         const validation = test.validation || {};
@@ -337,10 +349,12 @@ class MarkdownReportGenerator {
                 if (config.field) {
                     md += `**Field:** \`${config.field}\`\n\n`;
                 }
+
+                const methodStatus = result.status || TestStatus.PENDING;
                 
                 // Method status
-                const methodStatusIcon = TestStatus.getIcon(result.status || TestStatus.PENDING);
-                md += `**Status:** ${methodStatusIcon} ${result.status || TestStatus.PENDING}\n\n`;
+                const methodStatusIcon = TestStatus.getIcon(methodStatus);
+                md += `**Status:** ${methodStatusIcon} ${methodStatus}\n\n`;
                 
                 // Value
                 if (result.extractedValue && result.extractedValue.trim() !== '') {

@@ -10,6 +10,7 @@ const ValidationContext = require('../orchestrators/validation_context');
 const BrowserManager = require('../utils/browser_manager');
 const config = require('../config');
 const logger = require('../utils/logger');
+const Spinner = require('../utils/spinner');
 
 class ManifestDownloader {
     constructor(options = {}) {
@@ -45,6 +46,8 @@ class ManifestDownloader {
      * @returns {Promise<Object>} Manifest data
      */
     async downloadManifest(workloadName, outputDir) {
+        const spinner = new Spinner(`Downloading manifest for ${workloadName}...`);
+        
         try {
             logger.browserInfo(`\n📎 Starting manifest download for: ${workloadName}\n`);
 
@@ -52,37 +55,56 @@ class ManifestDownloader {
             this.targetWorkloadName = workloadName;
 
             // Get CDP client from browser manager
+            spinner.start();
+            spinner.updateMessage(`Connecting to browser for ${workloadName}...`);
             logger.browserInfo(`🔌 Connecting to browser...`);
             const cdpClient = await this.browserManager.getCDPClient();
             logger.browserInfo('✅ DevTools Protocol connected');
 
             // Set up network monitoring
+            spinner.updateMessage(`Setting up network monitoring for ${workloadName}...`);
             await this._setupNetworkMonitoring(cdpClient);
 
             // Navigate and capture manifest
+            spinner.updateMessage(`Capturing manifest data for ${workloadName}...`);
             await this._captureManifestData(cdpClient, workloadName);
 
             // Process captured data
+            spinner.updateMessage(`Processing manifest data for ${workloadName}...`);
             const manifest = this._extractManifest(workloadName);
             
             if (!manifest) {
+                spinner.fail(`Manifest not found for workload: ${workloadName}`);
                 throw new Error(`Manifest not found for workload: ${workloadName}`);
             }
 
             // Save manifest to file
+            spinner.updateMessage(`Saving manifest file for ${workloadName}...`);
             await this._saveManifest(workloadName, manifest, outputDir);
             
             // Add extension information to metadata if output directory is provided
             if (outputDir) {
+                spinner.updateMessage(`Adding extension metadata for ${workloadName}...`);
                 const metadataPath = path.join(outputDir, `${workloadName}_Metadata.json`);
                 await this.addExtensionInformationToMetadata(workloadName, metadataPath);
             }
             
+            spinner.succeed(`Manifest downloaded successfully for ${workloadName}`);
             logger.browserInfo(`✅ Manifest downloaded successfully for ${workloadName}`);
             return manifest;
 
         } catch (error) {
+            spinner.fail(`Failed to download manifest: ${error.message}`);
             logger.browserError(`❌ Failed to download manifest: ${error.message}`);
+            
+            // Clean up any pending waiters on error (especially timeout)
+            if (this.eventWaiters.discoverReceived) {
+                delete this.eventWaiters.discoverReceived;
+            }
+            if (this.eventWaiters.manifestReceived) {
+                delete this.eventWaiters.manifestReceived;
+            }
+            
             throw error;
         }
     }
@@ -353,16 +375,17 @@ class ManifestDownloader {
             return this.capturedData.manifests[workloadName];
         }
         
-        // Look for workloadName.Product pattern match
-        const productNamePattern = `${workloadName}.Product`;
-        if (this.capturedData.manifests[productNamePattern]) {
-            logger.browserInfo(`✅ Found product pattern match for ${productNamePattern}`);
-            return this.capturedData.manifests[productNamePattern];
+        // Look for any manifest that starts with workloadName followed by a dot
+        const wildcardPattern = `${workloadName}.`;
+        const wildcardMatch = manifestKeys.find(key => key.startsWith(wildcardPattern));
+        if (wildcardMatch) {
+            logger.browserInfo(`✅ Found wildcard pattern match for ${wildcardMatch}`);
+            return this.capturedData.manifests[wildcardMatch];
         }
         
         // No match found - fail
-        logger.browserError(`❌ No exact match found for workload: ${workloadName}`);
-        logger.browserError(`   Tried patterns: ${workloadName}, ${productNamePattern}`);
+        logger.browserError(`❌ No match found for workload: ${workloadName}`);
+        logger.browserError(`   Tried patterns: ${workloadName}, ${wildcardPattern}*`);
         logger.browserError(`   Available manifests: ${manifestKeys.join(', ')}`);
         return null;
     }
@@ -374,18 +397,28 @@ class ManifestDownloader {
     async _waitForDiscoverData() {
         return new Promise((resolve, reject) => {
             // Set up timeout - use configurable timeout
-            const timeout = setTimeout(() => {
-                reject(new Error('Timeout waiting for discover API response'));
+            const timeout = setTimeout(async () => {
+                // Clean up waiter before rejecting
+                if (this.eventWaiters.discoverReceived) {
+                    delete this.eventWaiters.discoverReceived;
+                }
+                
+                // Create timeout error
+                const timeoutError = new Error('Timeout waiting for discover API response');
+                timeoutError.code = 'TIMEOUT';
+                reject(timeoutError);
             }, config.manifest.discoverTimeout);
             
             // Set up waiter
             this.eventWaiters.discoverReceived = {
                 resolve: (data) => {
                     clearTimeout(timeout);
+                    delete this.eventWaiters.discoverReceived;
                     resolve(data);
                 },
                 reject: (error) => {
                     clearTimeout(timeout);
+                    delete this.eventWaiters.discoverReceived;
                     reject(error);
                 }
             };
@@ -393,6 +426,7 @@ class ManifestDownloader {
             // Check if we already have data
             if (this.capturedData.discover) {
                 clearTimeout(timeout);
+                delete this.eventWaiters.discoverReceived;
                 resolve(this.capturedData.discover);
             }
         });

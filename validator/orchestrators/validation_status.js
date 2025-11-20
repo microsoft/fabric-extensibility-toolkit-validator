@@ -12,9 +12,14 @@ class ValidationStatus {
 
     
     /**
-     * Validation complete - workload conditionally approved (alias)
+     * Validation complete - workload approved conditionally (alias)
      */
-    static CONDITIONALLY_APPROVED = 'CONDITIONALLY_APPROVED';
+    static APPROVED_WITH_CONDITIONS = 'APPROVED_WITH_CONDITIONS';
+    
+    /**
+     * Validation complete - workload approved with exceptions (requires special authorization)
+     */
+    static APPROVED_WITH_EXCEPTION = 'APPROVED_WITH_EXCEPTION';
     
     /**
      * Validation complete - workload rejected/not approved
@@ -39,7 +44,8 @@ class ValidationStatus {
     static getAllStatuses() {
         return [
             ValidationStatus.APPROVED,
-            ValidationStatus.CONDITIONALLY_APPROVED,
+            ValidationStatus.APPROVED_WITH_CONDITIONS,
+            ValidationStatus.APPROVED_WITH_EXCEPTION,
             ValidationStatus.REJECTED,
             ValidationStatus.IN_PROGRESS,
             ValidationStatus.PENDING
@@ -73,7 +79,8 @@ class ValidationStatus {
     static getAllIcons() {
         return {
             [ValidationStatus.APPROVED]: '✅',
-            [ValidationStatus.CONDITIONALLY_APPROVED]: '⚠️',
+            [ValidationStatus.APPROVED_WITH_CONDITIONS]: '⚠️',
+            [ValidationStatus.APPROVED_WITH_EXCEPTION]: '⚠️',
             [ValidationStatus.REJECTED]: '❌',
             [ValidationStatus.IN_PROGRESS]: '🔄',
             [ValidationStatus.PENDING]: '⏭️',
@@ -98,7 +105,8 @@ class ValidationStatus {
     static getAllDisplayTexts() {
         return {
             [ValidationStatus.APPROVED]: 'Approved',
-            [ValidationStatus.CONDITIONALLY_APPROVED]: 'Conditionally Approved',
+            [ValidationStatus.APPROVED_WITH_CONDITIONS]: 'Approved with Conditions',
+            [ValidationStatus.APPROVED_WITH_EXCEPTION]: 'Approved with Exception',
             [ValidationStatus.REJECTED]: 'Rejected',
             [ValidationStatus.IN_PROGRESS]: 'In Progress',
             [ValidationStatus.PENDING]: '⏭️',
@@ -118,8 +126,10 @@ class ValidationStatus {
         switch (status) {
             case ValidationStatus.APPROVED:
                 return chalk.green;
-            case ValidationStatus.CONDITIONALLY_APPROVED:
+            case ValidationStatus.APPROVED_WITH_CONDITIONS:
                 return chalk.yellow;
+            case ValidationStatus.APPROVED_WITH_EXCEPTION:
+                return chalk.magenta;
             case ValidationStatus.REJECTED:
                 return chalk.red;
             case ValidationStatus.IN_PROGRESS:
@@ -139,7 +149,8 @@ class ValidationStatus {
     static isApproved(status) {
         return [
             ValidationStatus.APPROVED,
-            ValidationStatus.CONDITIONALLY_APPROVED
+            ValidationStatus.APPROVED_WITH_CONDITIONS,
+            ValidationStatus.APPROVED_WITH_EXCEPTION
         ].includes(status);
     }
     
@@ -155,13 +166,25 @@ class ValidationStatus {
     }
     
     /**
-     * Check if status indicates conditional approval
+     * Check if status indicates approved with conditions
      * @param {string} status - Status value
-     * @returns {boolean} True if conditionally approved
+     * @returns {boolean} True if approved with conditions
      */
-    static isConditionallyApproved(status) {
+    static isApprovedWithConditions(status) {
         return [
-            ValidationStatus.CONDITIONALLY_APPROVED
+            ValidationStatus.APPROVED_WITH_CONDITIONS
+        ].includes(status);
+    }
+
+
+    /**
+     * Check if status indicates approved with exception
+     * @param {string} status - Status value
+     * @returns {boolean} True if approved with exception
+     */
+    static isApprovedWithException(status) {
+        return [
+            ValidationStatus.APPROVED_WITH_EXCEPTION
         ].includes(status);
     }
     
@@ -224,12 +247,21 @@ class ValidationStatus {
             };
         }
         
-        if (ValidationStatus.isConditionallyApproved(status)) {
+        if (ValidationStatus.isApprovedWithConditions(status)) {
             return {
                 type: 'WARNING',
                 icon: ValidationStatus.getIcon(status),
                 title: 'FINAL REPORT - CONDITIONAL APPROVAL',
                 message: 'This workload has been **CONDITIONALLY APPROVED** for publication.\n\nMinor issues identified require attention but do not block publication.'
+            };
+        }
+        
+        if (ValidationStatus.isApprovedWithException(status)) {
+            return {
+                type: 'WARNING',
+                icon: ValidationStatus.getIcon(status),
+                title: 'FINAL REPORT - APPROVED WITH EXCEPTION',
+                message: 'This workload has been validated and **APPROVED WITH EXCEPTION** for publication.\n\nSignificant issues were identified but have been accepted under special authorization. See exception details below.'
             };
         }
         

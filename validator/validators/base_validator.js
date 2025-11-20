@@ -216,11 +216,11 @@ class BaseValidator {
             const existingResult = this.getMethodResult(testCase);
             const metadata = await context.getMetadata();
             const validationStage = metadata.stage;
-            const testCaseStage = testCase[validationStage] || {}
+            const testCaseStage = testCase.requirement?.[validationStage] || {}
             var result = {}
             
             //ignoring tests if they are not mandatory
-            if(!TestStatus.isCompleted(existingResult.status) && testCaseStage.required == false) {
+            if(!TestStatus.isCompleted(existingResult.status) && testCaseStage.required === false) {
                 result.status = TestStatus.IGNORED
             }
             else {
@@ -243,7 +243,7 @@ class BaseValidator {
             const actionsRequired = result.actionsRequired || [];
             
             // Write result directly to testCase
-            this.writeResult(testCase, method, {
+            await this.writeResult(testCase, method, {
                 status: result.status || TestStatus.PENDING,
                 extractedValue: result.extractedValue || '',
                 findings: findings,
@@ -255,7 +255,7 @@ class BaseValidator {
                 skipRemainingTests: result.skipRemainingTests // Preserve the skip flag
             });
         } catch (error) {
-            this.writeErrorResult(testCase, method, error);
+            await this.writeErrorResult(testCase, method, error);
         }
     }
 
@@ -265,7 +265,7 @@ class BaseValidator {
      * @param {string} method - Validation method name
      * @param {Object} result - Validation result
      */
-    writeResult(testCase, method, result) {
+    async writeResult(testCase, method, result) {
         // Ensure validation.methods[method] exists
         if (!testCase.validation) {
             testCase.validation = { methods: {} };
@@ -280,8 +280,7 @@ class BaseValidator {
         // Write result to method
         testCase.validation.methods[method].result = result;
         
-        // Update test-level status based on method results
-        this.updateTestStatus(testCase);
+        // Note: Test-level status is calculated by ValidationEngine after all methods complete
     }
 
     /**
@@ -290,8 +289,8 @@ class BaseValidator {
      * @param {string} method - Validation method name
      * @param {Error} error - Error that occurred
      */
-    writeErrorResult(testCase, method, error) {
-        this.writeResult(testCase, method, {
+    async writeErrorResult(testCase, method, error) {
+        await this.writeResult(testCase, method, {
             status: TestStatus.FAIL,
             findings: [`Validation error: ${error.message}`],
             actionsRequired: ['Fix validation error'],
@@ -307,10 +306,12 @@ class BaseValidator {
 
     /**
      * Update test-level status based on all method results
-     * Logic: FAIL if any method fails, WARNING if any warns, PASS if all pass, PENDING otherwise
+     * Logic: 
+     * - Required tests: FAIL if any method fails, WARNING if any warns, PASS if all pass, PENDING otherwise
+     * - Optional tests: WARNING if any method fails, WARNING if any warns, PASS if all pass, PENDING otherwise
      * @param {Object} testCase - Test case object
      */
-    updateTestStatus(testCase) {
+    async updateTestStatus(testCase) {
         const methods = testCase.validation?.methods || {};
         const methodResults = Object.values(methods)
             .map(m => m.result)
@@ -321,9 +322,25 @@ class BaseValidator {
             return;
         }
         
+        // Determine if this test is required based on current stage
+        let isRequired = true; // Default to required
+        try {
+            if (this.context) {
+                const metadata = await this.context.getMetadata();
+                const validationStage = metadata.stage;
+                const testCaseStage = testCase.requirement?.[validationStage] || {};
+                isRequired = testCaseStage.required === true; // Only required if explicitly set to true
+            }
+        } catch (error) {
+            // If we can't determine requirement status, default to required
+            isRequired = true;
+        }
+        
         // Check for failures first
         if (methodResults.some(r => TestStatus.isFailing(r.status))) {
-            testCase.status = TestStatus.FAIL;
+            // For optional tests, failures become warnings
+            const newStatus = isRequired ? TestStatus.FAIL : TestStatus.WARNING;
+            testCase.status = newStatus;
             return;
         }
         
@@ -424,7 +441,7 @@ class BaseValidator {
                 // Even if validate() itself throws unexpectedly, handle it
                 logger.error(`[${this.validatorName}] Unexpected error in validateBatch for ${testCase.testNumber}:`, error.message);
                 logger.error(error.stack);
-                this.writeErrorResult(testCase, this.getSupportedMethod(), error);
+                await this.writeErrorResult(testCase, this.getSupportedMethod(), error);
             }
         }
         

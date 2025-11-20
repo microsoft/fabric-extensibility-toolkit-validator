@@ -87,7 +87,11 @@ const config = {
     // ==================== REPORTS ====================
     reports: {
         generateHtml: parseBoolean(process.env.GENERATE_HTML_REPORTS, true),
-        generatePdf: parseBoolean(process.env.GENERATE_PDF_REPORTS, false)
+        generatePdf: parseBoolean(process.env.GENERATE_PDF_REPORTS, false),
+        documentationLinks: {
+            workload: 'https://learn.microsoft.com/fabric/extensibility-toolkit/publishing-requirements-workload',
+            item: 'https://learn.microsoft.com/fabric/extensibility-toolkit/publishing-requirements-item'
+        }
     },
 
 };

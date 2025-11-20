@@ -1,5 +1,6 @@
 const InteractiveBaseValidator = require('./interactive_base_validator');
 const TestStatus = require('./test_status');
+const logger = require('../utils/logger');
 
 /**
  * @fileoverview UX Validator - Validates UX elements using CSS selectors and XPath expressions
@@ -294,6 +295,14 @@ class UXValidator extends InteractiveBaseValidator {
             // Use base class browser initialization
             // _launchBrowserWithAuth() handles: connect to existing → launch Edge → launch Chromium → retry connect
             await this._launchBrowserWithAuth();
+            
+            // Prompt user for target URL if not provided in config
+            if (!this.config?.defaultURL && !this.cachedTargetURL) {
+                logger.info('   🌐 Prompting for target URL...');
+                //The indicator should be 'Provide a link to an item instance for {{itemName}}
+                await this._promptForTargetURL('Link to an item instance', true);
+            }
+            
         } catch (error) {
             console.error(`   ❌ Failed to initialize: ${error.message}`);
             throw error;
@@ -315,7 +324,7 @@ class UXValidator extends InteractiveBaseValidator {
             try {
                 await this.browser.version();
             } catch (error) {
-                console.log(`   ⚠️  Browser connection lost`);
+                logger.browserWarn(`   ⚠️  Browser connection lost`);
                 needsReconnect = true;
             }
         }
@@ -339,7 +348,6 @@ class UXValidator extends InteractiveBaseValidator {
         }
         
         if (needsReconnect) {
-            const logger = require('../utils/logger');
             logger.debug(`   🔄 Reconnecting to browser...`);
             
             this.page = null;

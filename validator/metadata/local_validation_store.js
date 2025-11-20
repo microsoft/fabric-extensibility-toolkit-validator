@@ -49,6 +49,7 @@
 const ValidationStoreInterface = require('./validation_store_interface');
 const ValidationStatus = require('../orchestrators/validation_status');
 const ValidationStage = require('../orchestrators/validation_stage');
+const ValidationContext = require('../orchestrators/validation_context');
 const config = require('../config');
 const fs = require('fs');
 const path = require('path');
@@ -60,29 +61,13 @@ class LocalValidationStore extends ValidationStoreInterface {
         super(localConfig);
         
         // Use the same Results directory configuration as ValidationContext
-        this.projectDir = this._getProjectDirectory();
-        this.resultsDir = localConfig.resultsDir || this._getResultsDirectory();
+        this.projectDir = ValidationContext._getProjectDirectory();
+        this.resultsDir = localConfig.resultsDir || path.join(this.projectDir, config.paths.resultsDir);
         this.metadataDir = path.join(this.resultsDir, '_metadata');
         this.indexFile = path.join(this.metadataDir, 'index.json');
         
         // Ensure base directories exist
         this.ensureDirectories();
-    }
-
-    /**
-     * Get project root directory (same logic as ValidationContext)
-     * @returns {string} Project root directory
-     */
-    _getProjectDirectory() {
-        return path.join(__dirname, '..', '..'); // From metadata to project root
-    }
-
-    /**
-     * Get Results directory (same logic as ValidationContext)
-     * @returns {string} Results directory path
-     */
-    _getResultsDirectory() {
-        return path.join(this._getProjectDirectory(), config.paths.resultsDir);
     }
 
     /**

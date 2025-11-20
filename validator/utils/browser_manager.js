@@ -83,14 +83,12 @@ class BrowserManager {
         const pages = await browser.pages();
         
         if (pages.length > 0) {
-            // Return existing page and ensure good viewport
+            // Return existing page without viewport constraints
             const page = pages[0];
-            await page.setViewport({ width: 1920, height: 1080 });
             return page;
         } else {
-            // Create new page with optimal viewport for manual testing
+            // Create new page without viewport constraints
             const page = await browser.newPage();
-            await page.setViewport({ width: 1920, height: 1080 });
             return page;
         }
     }
@@ -181,7 +179,6 @@ class BrowserManager {
                 '--no-first-run',
                 '--no-default-browser-check',
                 `--remote-debugging-port=${this.debugPort}`,
-                '--window-size=1920,1080',
                 '--start-maximized'
             ];
 
