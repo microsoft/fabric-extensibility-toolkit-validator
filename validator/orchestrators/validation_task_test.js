@@ -168,36 +168,80 @@ class ValidationTaskTest extends ValidationTaskBase {
     async selectValidationScope() {
         this.logStep(`📋`, `Validation Scope Selection`);
 
+        // Check if testId is provided in options (CLI argument)
+        if (this.options.testId) {
+            this.logInfo(`📊 Validation scope: Single Test ${this.options.testId} (from CLI)`);
+            return {
+                groups: [],
+                methods: Array.from(this.validationEngine.getRegisteredMethods()),
+                runAll: false,
+                testId: this.options.testId
+            };
+        }
+
         // Get available methods from registered validators
         const availableMethods = this.validationEngine.getRegisteredMethods();
         const allMethods = Array.from(availableMethods);
 
-        // Select groups
-        const groupAnswer = await inquirer.prompt([
+        // Ask for validation mode
+        const modeAnswer = await inquirer.prompt([
             {
-                type: 'checkbox',
-                name: 'groups',
-                message: '👥 Select groups to validate for:',
-                choices: getGroupChoices(),
-                validate: (input) => {
-                    if (input.length === 0) {
-                        return 'Please select at least one group';
-                    }
-                    return true;
-                }
+                type: 'list',
+                name: 'mode',
+                message: '🔍 How would you like to validate?',
+                choices: [
+                    { name: 'Run all tests (Standard)', value: 'all' },
+                    { name: 'Select specific groups (Product, UX, etc.)', value: 'groups' },
+                    { name: 'Run specific test case', value: 'single' }
+                ]
             }
         ]);
-       
-        // Build result with all methods and selected groups
+
         const answers = {
-            groups: groupAnswer.groups,
+            groups: [],
             methods: allMethods,
-            runAll: false
+            runAll: false,
+            testId: null
         };
 
-        this.logInfo(`📊 Validation scope:`);
-        this.logInfo(`   Groups: ${groupAnswer.groups.join(', ')}`);
-        this.logInfo(`   Methods: All available (${answers.methods.join(', ')})\n`);
+        if (modeAnswer.mode === 'all') {
+            answers.runAll = true;
+            this.logInfo(`📊 Validation scope: Run ALL tests`);
+        } else if (modeAnswer.mode === 'single') {
+            const testAnswer = await inquirer.prompt([
+                {
+                    type: 'input',
+                    name: 'testId',
+                    message: 'Enter Test ID (e.g. 1.2.1):',
+                    validate: (input) => {
+                        if (!input || input.trim() === '') {
+                            return 'Please enter a test ID';
+                        }
+                        return true;
+                    }
+                }
+            ]);
+            answers.testId = testAnswer.testId.trim();
+            this.logInfo(`📊 Validation scope: Single Test ${answers.testId}`);
+        } else {
+            // Select groups
+            const groupAnswer = await inquirer.prompt([
+                {
+                    type: 'checkbox',
+                    name: 'groups',
+                    message: '👥 Select groups to validate for:',
+                    choices: getGroupChoices(),
+                    validate: (input) => {
+                        if (input.length === 0) {
+                            return 'Please select at least one group';
+                        }
+                        return true;
+                    }
+                }
+            ]);
+            answers.groups = groupAnswer.groups;
+            this.logInfo(`📊 Validation scope: Groups: ${answers.groups.join(', ')}`);
+        }
 
         return answers;
     }
@@ -230,6 +274,11 @@ class ValidationTaskTest extends ValidationTaskBase {
      * const filtered = this.filterTestsByScope(allTests, workloadValidation, scope);
      */
     filterTestsByScope(tests, validationData, scope) {
+        // If specific test ID is requested
+        if (scope.testId) {
+            return tests.filter(test => test.testNumber === scope.testId);
+        }
+
         // If runAll is true, return all tests
         if (scope.runAll) {
             return tests;
@@ -316,12 +365,21 @@ class ValidationTaskTest extends ValidationTaskBase {
     async runFilteredTests(tests, scope, options) {        
         
         try {
-            // Get tests to run
-            const testsToRun = this.validationEngine.getTestsToRunStats(tests);
-            this.logInfo(`Found ${testsToRun.pending} pending ${options.type} tests`, options.logPrefix);
+            let candidateTests;
+            
+            // If targeting a specific test, we want to consider ALL tests, not just pending ones
+            if (scope.testId) {
+                candidateTests = this.validationEngine.extractTestCasesFromValidation(tests);
+                this.logInfo(`Targeting specific test ${scope.testId} - checking all ${candidateTests.length} tests`, options.logPrefix);
+            } else {
+                // Get tests to run (default behavior: only pending tests)
+                const testsToRun = this.validationEngine.getTestsToRunStats(tests);
+                candidateTests = testsToRun.tests;
+                this.logInfo(`Found ${testsToRun.pending} pending ${options.type} tests`, options.logPrefix);
+            }
 
             // Filter tests based on scope
-            const filteredTests = this.filterTestsByScope(testsToRun.tests, tests, scope);
+            const filteredTests = this.filterTestsByScope(candidateTests, tests, scope);
             this.logInfo(`Selected ${filteredTests.length} tests to run`, options.logPrefix);
 
             // Check if there are tests to run
