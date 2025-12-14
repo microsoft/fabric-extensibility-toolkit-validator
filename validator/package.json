@@ -16,12 +16,7 @@
     "approve": "node --no-deprecation index.js --approve --validationId",
     "approve:conditional": "node --no-deprecation index.js --approve --conditional --validationId",
     "status": "node --no-deprecation index.js --status --validationId",
-    "print-testcases": "node --no-deprecation index.js --print-testcases",
-    "generate:customer-guidelines": "node --no-deprecation utils/mslearn_content_generator.js",
-    "generate:mslearn": "node --no-deprecation utils/mslearn_content_generator.js",
-    "generate:mslearn:publishing": "node --no-deprecation utils/mslearn_content_generator.js publishing-requirements",
-    "generate:mslearn:attestation": "node --no-deprecation utils/mslearn_content_generator.js vendor-attestation",
-    "generate:mslearn:all": "node --no-deprecation utils/mslearn_content_generator.js all"
+    "print-testcases": "node --no-deprecation index.js --print-testcases"
   },
   "dependencies": {
     "chalk": "^4.1.2",
