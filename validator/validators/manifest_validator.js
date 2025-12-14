@@ -384,6 +384,7 @@ class ManifestValidator extends BaseValidator {
 
         // Get method config options
         const isAssetLocal = config?.isAssetLocal === true;
+        const isRequired = config?.required === true;
         const fieldCheckEqual = config?.fieldCheckEqual; // Field to compare against
 
         const fieldResult = this.validateField(config, fieldPath, manifest, context);
