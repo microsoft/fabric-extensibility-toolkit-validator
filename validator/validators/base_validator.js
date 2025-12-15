@@ -217,25 +217,21 @@ class BaseValidator {
             const metadata = await context.getMetadata();
             const validationStage = metadata.stage;
             const testCaseStage = testCase.requirement?.[validationStage] || {}
-            var result = {}
             
-            //ignoring tests if they are not mandatory
-            if(!TestStatus.isCompleted(existingResult.status) && testCaseStage.required === false) {
-                result.status = TestStatus.IGNORED
-            }
-            else {
-                const config = this.getMethodConfig(testCase);
-                
-                // Get existing result for this method if it exists                        
-                const valContext = new ValidatorContext(context, testCase, config);
-                // Store options separately - don't merge into config to avoid contamination
-                valContext.options = options;
-                // Add current result to context for interactive validators
-                const currentResult = this.getMethodResult(testCase);
-                valContext.currentResult = currentResult;
+            // Always perform validation regardless of required flag
+            // The required flag only affects whether FAIL status blocks certification
+            const config = this.getMethodConfig(testCase);
+            
+            // Get existing result for this method if it exists                        
+            const valContext = new ValidatorContext(context, testCase, config);
+            // Store options separately - don't merge into config to avoid contamination
+            valContext.options = options;
+            // Add current result to context for interactive validators
+            const currentResult = this.getMethodResult(testCase);
+            valContext.currentResult = currentResult;
 
-                result = await this.performValidation(valContext, config);
-            }
+            const result = await this.performValidation(valContext, config);
+            
             const endTime = Date.now();
             
             // Ensure findings is always an array
